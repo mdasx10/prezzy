@@ -1,0 +1,47 @@
+{
+  "scene": "Arrival",
+  "source": "..\\..\\scenes\\arrival.py",
+  "manim_version": "0.22.1",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "region": [
+    1920,
+    1080
+  ],
+  "sections": [
+    {
+      "name": "The wavefront reaches the right microphone first",
+      "src": "s00.mp4",
+      "duration": 3.5
+    },
+    {
+      "name": "The left microphone is still d sin(theta) away",
+      "src": "s01.mp4",
+      "duration": 2.3
+    },
+    {
+      "name": "The front crosses that extra distance",
+      "src": "s02.mp4",
+      "duration": 3.0
+    }
+  ],
+  "states": [
+    {
+      "still": "state00.png",
+      "label": "Before: The wavefront reaches the right microphone first"
+    },
+    {
+      "still": "state01.png",
+      "label": "The wavefront reaches the right microphone first"
+    },
+    {
+      "still": "state02.png",
+      "label": "The left microphone is still d sin(theta) away"
+    },
+    {
+      "still": "state03.png",
+      "label": "The front crosses that extra distance"
+    }
+  ]
+}

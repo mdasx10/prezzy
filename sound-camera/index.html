@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sound camera v1: how it works</title>
+<meta name="claude:search" content="A presenter-driven talk on a sound camera: a circuit board with 32 microphones that finds where a sound comes from and shows it on 64 lights. It covers arrival times, delay-and-sum, false images, sharpness and one-bit microphones, with Manim animations, KiCad views and a live simulation you can drag. Dark slides; arrow keys advance, N opens speaker notes.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="lib/talk.css">
+<script src="lib/katex/katex.min.js"></script>
+<script src="data/array.js"></script>
+<script src="media/manim/Arrival/manifest.js"></script>
+<script src="media/manim/DelaySum/manifest.js"></script>
+<script src="media/manim/FalseImages/manifest.js"></script>
+<script src="media/manim/OneBit/manifest.js"></script>
+<script src="lib/manim-steps.js"></script>
+<script src="lib/talk.js"></script>
+<style>
+  .full { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .abs { position: absolute; }
+  svg text { font-family: "Fira Sans", sans-serif; }
+  .tag { font-size: 34px; fill: var(--ink); }
+  .lead { stroke: var(--ink); stroke-width: 2.5; fill: none; }
+  .window { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  #arrival .eqs { position: absolute; left: 1090px; top: 330px; width: 780px; display: grid; gap: 54px; }
+  #live .control { position: absolute; left: 1200px; top: 830px; width: 620px; }
+  #live input[type=range] { width: 100%; accent-color: var(--warm); }
+  #status .col { position: absolute; top: 250px; width: 760px; display: grid; gap: 44px; font-size: 40px; line-height: 1.3; }
+  #status .col p { margin: 0; }
+  #status .head { font-size: 32px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <section class="slide" id="board" data-name="The board" data-minutes="1.5">
+    <img class="abs" src="media/kicad/board-angled.jpg" alt="Angled view of the sound camera board" style="left:95px;top:0;width:1730px;height:1080px">
+    <svg class="full" viewBox="0 0 1920 1080">
+      <g data-step="1"><path class="lead" d="M330 150 L486 330"/><text class="tag" x="90" y="130">32 microphones</text></g>
+      <g data-step="2"><path class="lead" d="M1440 190 L1108 242"/><text class="tag" x="1455" y="200">64 lights</text></g>
+      <g data-step="3"><path class="lead" d="M1410 945 L1172 800"/><text class="tag" x="1424" y="962">controller</text><path class="lead" d="M1168 1005 L1092 930"/><text class="tag" x="1180" y="1024">USB power</text></g>
+    </svg>
+    <aside class="notes">Say: this 10 by 10 centimetre board is meant to show where a sound comes from. (pause) A camera for noise.</aside>
+    <aside class="notes" data-step="1">Say: the 32 small silver parts are microphones. Their positions look random. That turns out to be the clever part.</aside>
+    <aside class="notes" data-step="2">Say: between them sits an 8 by 8 display. Each light stands for one direction.</aside>
+    <aside class="notes" data-step="3">Say: one controller chip listens to all the microphones, does the maths and drives the lights. USB supplies the power.
+Next: which side does the sound come in?
+Understand it: this is a computer picture of the design. No board has been built and no program has been written for it. The controller is an RP2350A, with two 3.3 V and 1.1 V supplies and a current-limited 5 V feed for the lights.</aside>
+  </section>
+
+  <section class="slide" id="sides" data-name="Two sides" data-minutes="1">
+    <img class="window" src="media/kicad/kicad-3d-viewer.jpg" alt="KiCad 3D viewer showing the front of the board">
+    <img class="window" data-step="1" data-enter="none" src="media/kicad/kicad-3d-viewer-back.jpg" alt="KiCad 3D viewer showing the back of the board">
+    <svg class="full" viewBox="0 0 1920 1080" id="holes" data-step="2"></svg>
+    <aside class="notes">Say: this is KiCad's 3D viewer. You look at this side, with the lights.</aside>
+    <aside class="notes" data-step="1">Say: flip it over. This side faces the noise. (let them read the printed line)</aside>
+    <aside class="notes" data-step="2">Say: each microphone hears through its own hole, 0.6 millimetres wide.
+Next: so 32 holes hear the same sound. What differs between them?
+Understand it: the microphones are soldered face down, with their opening over the hole. So the viewer looks at the lights and the sound arrives from beyond the board, like a phone screen showing what its rear camera sees.</aside>
+  </section>
+
+  <section class="slide" id="arrival" data-name="Arrival times" data-minutes="2.5">
+    <figure class="manim-clip" data-manim-clip="Arrival" data-steps-from="1" style="left:0;top:0;width:1920px;height:1080px"></figure>
+    <div class="eqs">
+      <div class="eq" data-step="2" data-tex="\warm{\text{extra distance}} = d\,\sin\theta"></div>
+      <div class="eq" data-step="3" data-tex="\tau = \frac{\warm{d\,\sin\theta}}{c}"></div>
+      <div class="eq" data-step="4" data-tex="\tau = \frac{0.050\ \text{m}\times\sin 30^\circ}{343\ \text{m/s}} \approx 73\ \mu\text{s}"></div>
+    </div>
+    <aside class="notes">Say: here is the board from its edge, with two of the microphones. A sound comes in from the upper right.</aside>
+    <aside class="notes" data-step="1">Say: it reaches the right microphone first. (pause) How much further must it travel to reach the left one?</aside>
+    <aside class="notes" data-step="2">Say: this orange piece. It is one side of a right triangle, so its length is d times the sine of the angle.</aside>
+    <aside class="notes" data-step="3">Say: divide by the speed of sound and you have the delay.</aside>
+    <aside class="notes" data-step="4">Say: for microphones 5 centimetres apart and a sound 30 degrees off, that is 73 millionths of a second. The direction is hidden in that delay.
+Next: one pair gives one angle, and noise spoils it. With 32 microphones we can do better.
+Understand it: the wavefront is drawn straight because the source is far away compared with the 8 cm spread of the microphones. c is the speed of sound, 343 m/s at 20 °C. Straight ahead gives no delay at all, and 90 degrees gives the most: d divided by c.</aside>
+  </section>
+
+  <section class="slide" id="delay-sum" data-name="Delay and add" data-minutes="3">
+    <figure class="manim-clip" data-manim-clip="DelaySum" data-steps-from="1" style="left:0;top:0;width:1920px;height:1080px"></figure>
+    <aside class="notes">Say: take six microphones, from the left of the board to the right.</aside>
+    <aside class="notes" data-step="1">Say: one short click arrives. The right microphone hears it first, the left one last.</aside>
+    <aside class="notes" data-step="2">Say: add the six signals as they are. The peaks miss each other, so they partly cancel.</aside>
+    <aside class="notes" data-step="3">Say: now guess a direction, work out its delays and undo them. (watch the traces slide) At the right guess they line up and the sum is largest.</aside>
+    <aside class="notes" data-step="4">Say: every other guess gives less. The peak tells us the direction.
+Next: do that for 64 directions and you have a picture.
+Understand it: this is called delay-and-sum beamforming. Computed here with six real microphone positions, a 5 kHz click and a source 30 degrees to the right. Adding without any delays gives 0.47 of the best loudness. With N microphones, the wanted sound grows N times while unrelated noise grows only by the square root of N. For 32 microphones that is ideally 15 dB better than one.</aside>
+  </section>
+
+  <section class="slide" id="live" data-name="Live display" data-minutes="2.5">
+    <canvas width="3840" height="2160" style="position:absolute;left:0;top:0;width:1920px;height:1080px" aria-label="Board with its simulated display, and the position of the sound"></canvas>
+    <div class="control">
+      <label class="label ink" for="freq">pitch <span class="warm" id="freq-value">4.0 kHz</span></label>
+      <input id="freq" type="range" min="2" max="16" step="0.1" value="4">
+    </div>
+    <aside class="notes">Say: here is the whole board simulated. The blue dot is a sound source. The lights show how loud each direction adds up.</aside>
+    <aside class="notes" data-step="1">Say: move the source and the bright patch follows.</aside>
+    <aside class="notes" data-step="2">Say: now raise the pitch. (watch the patch shrink) High sounds make a sharp spot. Low ones fill the display. (drag anywhere to move the source; the slider sets the pitch)
+Next: this only works because the microphones are scattered.
+Understand it: computed live from the 32 real microphone positions for one steady tone. Lights fade out over 12 dB. The view of 45 degrees to each side is my choice for this demo; the program that would set it does not exist yet.</aside>
+  </section>
+
+  <section class="slide" id="false-images" data-name="False images" data-minutes="2.5">
+    <figure class="manim-clip" data-manim-clip="FalseImages" data-steps-from="1" style="left:0;top:0;width:1920px;height:1080px"></figure>
+    <p class="label muted abs" style="left:975px;width:700px;top:78px;margin:0;text-align:center">one 16 kHz tone, view 45° each way</p>
+    <p class="takeaway abs" data-step="1" data-exit="2" style="left:0;width:1920px;max-width:none;top:955px;margin:0;text-align:center">the false image is as bright as the real one</p>
+    <p class="takeaway abs" data-step="2" style="left:0;width:1920px;max-width:none;top:955px;margin:0;text-align:center">the strongest leftover has 1/22 of the power</p>
+    <aside class="notes">Say: suppose we had placed the microphones in a neat grid. On the right is what one single sound would look like. (let them look) What is wrong?</aside>
+    <aside class="notes" data-step="1">Say: there are two spots and only one sound. The grid repeats, so two different directions fit its delays equally well.</aside>
+    <aside class="notes" data-step="2">Say: now move the microphones to the places they have on the board. (watch the copy dissolve) No second direction fits all 32 delays any more.
+Next: that leaves one spot. How sharp can it be?
+Understand it: rows 24 mm apart sample the sound too coarsely, because a 16 kHz wave is only 21 mm long. It is the same effect that makes wheels turn backwards in films. The positions came from simulated annealing: a program made random moves and mostly kept the ones that lowered the worst false image, while keeping clear of the lights. Here the leftover is 13.5 dB down. The worst case over all directions is 12.3 dB down to 16 kHz and 16.5 dB down to 10 kHz. The spot is slightly wider than the grid's because the microphones cover a smaller area.</aside>
+  </section>
+
+  <section class="slide" id="limits" data-name="Sharpness and mirror" data-minutes="2">
+    <svg class="full" viewBox="0 0 1920 1080" id="fans"></svg>
+    <div class="eq abs" data-step="1" style="left:0;width:1920px;top:70px;text-align:center" data-tex="\warm{\text{spot width}} \approx \frac{\lambda}{D} = \frac{c}{f\,D}"></div>
+    <aside class="notes">Say: these fans show how wide the spot is, seen from the edge of the board. At 2 kilohertz it fills the view. At 16 it is 16 degrees.</aside>
+    <aside class="notes" data-step="1">Say: a wave can't be pinned down better than its length divided by the size of the array. At 4 kilohertz the wave is 86 millimetres long and our array is about 80. (pause) That's why voices don't work well.</aside>
+    <aside class="notes" data-step="2">Say: there is a second limit. A sound behind you makes exactly the same delays as its mirror image in front, so the board can't tell them apart.
+Next: that's the physics. Now, how do 32 microphones reach one chip?
+Understand it: the same rule sets the detail a telescope can see. The widths are measured on the simulated array at half power, straight ahead: 180, 67, 32 and 16 degrees. A larger board would be sharper. All microphones lie in one flat plane, so nothing distinguishes front from back except the board's own shadow, which is not simulated.</aside>
+  </section>
+
+  <section class="slide" id="one-bit" data-name="One-bit sound" data-minutes="2">
+    <figure class="manim-clip" data-manim-clip="OneBit" data-steps-from="1" style="left:0;top:0;width:1920px;height:1080px"></figure>
+    <aside class="notes">Say: sound is a smooth change in air pressure.</aside>
+    <aside class="notes" data-step="1">Say: these microphones only ever send a one or a zero, but millions of times a second. Where the pressure is high, there are more ones.</aside>
+    <aside class="notes" data-step="2">Say: average the neighbours and the wave comes back.</aside>
+    <aside class="notes" data-step="3">Say: two microphones share one wire. The first is read when the clock rises, the second when it falls. So 32 microphones need only 16 wires.
+Next: and here are those wires.
+Understand it: this is called pulse density modulation, and the drawing uses its simplest form with far fewer bits. The microphone accepts a clock of 1.1 to 4.8 MHz in its normal mode. The controller's programmable input block can read all 16 wires at the same instant, so the times stay comparable. That matters: 10 millionths of a second is 3.4 mm of sound travel.</aside>
+  </section>
+
+  <section class="slide" id="wiring" data-name="Wiring in KiCad" data-minutes="2">
+    <img class="window" src="media/kicad/kicad-pcb-editor.jpg" alt="KiCad PCB Editor showing the board's copper">
+    <svg class="full" viewBox="0 0 1920 1080" id="wires"></svg>
+    <aside class="notes">Say: this is the board in KiCad's PCB Editor. Red is copper on the front, blue is copper on the back.</aside>
+    <aside class="notes" data-step="1">Say: follow one data wire. It joins microphones 1 and 2 to the controller.</aside>
+    <aside class="notes" data-step="2">Say: this clock wire keeps eight microphones in step. There are four like it.</aside>
+    <aside class="notes" data-step="3">Say: the orange comb is a hidden layer that feeds the lights.
+Next: so is it finished?
+Understand it: there are four copper layers: signals, a solid ground sheet, power, and signals again. The solid ground sheet gives each fast signal a short way back, which keeps radio noise down. The clock wires hold 122 to 148 mm of copper. A signal crosses 150 mm in about one billionth of a second, so wire length does not disturb the sound timing.</aside>
+  </section>
+
+  <section class="slide" id="status" data-name="Where it stands" data-minutes="1.5">
+    <div class="col" style="left:150px"><p class="head green">checked on the computer</p><p>KiCad's electrical and layout checks: 0 errors</p><p>all 825 pins connect as intended</p><p>all 32 microphones have the right place, wire and clock edge</p></div>
+    <div class="col" style="left:1030px" data-step="1"><p class="head rose">still open</p><p>no program written, no board built</p><p>the solder pattern and crystal haven't been tried on real parts</p><p>wind, echoes and differences between microphones aren't simulated</p></div>
+    <aside class="notes">Say: on the computer, the design passes every check we have.</aside>
+    <aside class="notes" data-step="1">Say: but nothing has been built, so the soldering and the crystal are untested.
+Understand it: the microphone datasheet gives no recommended solder pattern. Ours copies the part's own terminals. The solder around each sound hole is printed as four pieces with 0.2 mm gaps, because a closed ring would leave the middle of the stencil with nothing to hold it. ST's guide does the same for a nearly identical microphone. The crystal is the one Raspberry Pi recommends, with the same capacitors and resistor as its guide, but it hasn't been tried on this board.</aside>
+  </section>
+
+  <section class="slide" id="references" data-name="References" data-transition="fade" data-minutes="0.5">
+    <div class="references">
+      <p>Board pictures: this project's KiCad 10 files, shown in the PCB Editor, the 3D viewer and KiCad's renderer. Windows cropped; labels and highlighted wires added from the board's own data.</p>
+      <p>Part models: KiCad library and LCSC/EasyEDA. The microphones and lights use the model of a same-size part.</p>
+      <p>Animations: computed with Manim Community 0.22.1 (<code>scenes/</code>) from the board's microphone positions. The one-bit stream is a simplified example.</p>
+      <p>Live display and fans: calculated from the same 32 positions, assuming ideal microphones in open air. The 45° view is an assumption.</p>
+      <p>Microphone clock range and edges: MEMSensing MSM261DDB020 datasheet.</p>
+      <p>Set in Fira Sans (SIL Open Font License). Equations typeset with KaTeX (MIT).</p>
+    </div>
+  </section>
+
+</div>
+<script>
+(function () {
+  var A = window.ARRAY, NS = "http://www.w3.org/2000/svg";
+  function add(p, tag, at, text) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (text) e.textContent = text; p.appendChild(e); return e; }
+
+  // sound holes on the back view: the board is mirrored left to right (9.81 px per mm in the screenshot)
+  A.mics.forEach(function (m) { add(document.getElementById("holes"), "circle", { cx: 1329 - 9.81 * m[0], cy: 115 - 30 + 9.81 * m[1], r: 15, fill: "none", stroke: "#111111", "stroke-width": 9 });
+                                add(document.getElementById("holes"), "circle", { cx: 1329 - 9.81 * m[0], cy: 115 - 30 + 9.81 * m[1], r: 15, fill: "none", stroke: "#E8A33D", "stroke-width": 5 }); });
+
+  // spot width fans: half-power width of the simulated array, straight ahead
+  var fans = document.getElementById("fans"), Y = 640, R = 300;
+  [[2, 180, "loudness only"], [4, 67, "rough direction"], [8, 32, "squeals, bearings"], [16, 16, "air leaks, clicks"]].forEach(function (q, i) {
+    var x = 285 + 450 * i, r = i ? R : 205, h = q[1] / 2 * Math.PI / 180, s = r * Math.sin(h), c = r * Math.cos(h);
+    function fan(sign, col, g, op) { add(g, "path", { d: "M" + x + " " + Y + " L" + (x - s) + " " + (Y - sign * c) + " A" + r + " " + r + " 0 0 " + (sign > 0 ? 1 : 0) + " " + (x + s) + " " + (Y - sign * c) + " Z", fill: col, "fill-opacity": op }); }
+    fan(1, "#E8A33D", fans, .85);
+    var g = add(fans, "g", { "data-step": 2 }); fan(-1, "#E27D7D", g, .55);
+    add(fans, "rect", { x: x - 60, y: Y - 5, width: 120, height: 10, fill: "#EDEDED" });
+    add(fans, "text", { x: x, y: 300, "text-anchor": "middle", "font-size": 36, fill: "#EDEDED" }, q[0] + " kHz: " + q[1] + "°");
+    add(fans, "text", { x: x, y: 1010, "text-anchor": "middle", "font-size": 32, fill: "#9A9A9A" }, q[2]);
+  });
+  var gg = add(fans, "g", { "data-step": 2 }); add(gg, "text", { x: 285, y: 750, "text-anchor": "middle", "font-size": 32, fill: "#EDEDED" }, "mirror image");
+
+  // real tracks over the PCB Editor screenshot (8.92 px per mm)
+  var w = document.getElementById("wires"), X0 = 388, Y0 = 163 - 30, Q = 8.92, px = function (p) { return [X0 + Q * p[0], Y0 + Q * p[1]]; };
+  function net(name, col, step) {
+    var g = add(w, "g", { "data-step": step });
+    [["#111111", 11], [col, 6]].forEach(function (s) { A.tracks[name].forEach(function (t) { add(g, "line", { x1: X0 + Q * t[0], y1: Y0 + Q * t[1], x2: X0 + Q * t[2], y2: Y0 + Q * t[3], stroke: s[0], "stroke-width": s[1], "stroke-linecap": "round" }); }); });
+    return g;
+  }
+  function tag(g, x, y, lines, col, to, side) {
+    lines.forEach(function (s, i) { add(g, "text", { x: x, y: y + 46 + 42 * i, "font-size": 34, "text-anchor": side || "start", fill: col, stroke: "#001023", "stroke-width": 8, "paint-order": "stroke" }, s); });
+    if (to) add(g, "path", { d: "M" + to.join(" L"), stroke: col, "stroke-width": 3, fill: "none" });
+  }
+  tag(net("D0", "#F2D544", 1), 1312, 250, ["one data wire,", "microphones 1, 2"], "#F2D544", ["1300 330", px([82.5, 36.6]).join(" ")]);
+  tag(net("CLK0", "#EDEDED", 2), 1312, 520, ["one clock wire,", "eight microphones"], "#EDEDED", ["1300 580", px([64.5, 47.5]).join(" ")]);
+  tag(add(w, "g", { "data-step": 3 }), 366, 440, ["hidden comb:", "power for the", "lights"], "#E8A33D", ["378 520", px([18.5, 43.5]).join(" ")], "end");
+
+  // live display: sum of 32 phases for each of the 64 directions
+  var img = new Image(); img.src = "media/kicad/board-front.jpg";
+  var cv = document.querySelector("#live canvas"), c = cv.getContext("2d"), VIEW = 45, rad = Math.PI / 180;
+  var BX = 40, BY = 40, BS = 1000, k = BS * 14.52 / 1500, off = BS * 25 / 1500, MX = 1200, MY = 130, MS = 620;
+  function dir(az, el) { return [Math.sin(az * rad) * Math.cos(el * rad), -Math.sin(el * rad)]; }          // y runs down, as on the board
+  function level(d, s, f) { var re = 0, im = 0, w = 2 * Math.PI * f * 1000 / A.c / 1000; A.mics.forEach(function (m) { var p = w * ((d[0] - s[0]) * m[0] + (d[1] - s[1]) * m[1]); re += Math.cos(p); im += Math.sin(p); }); return Math.hypot(re, im) / A.mics.length; }
+  function draw(p) {
+    c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 1920, 1080);
+    if (img.complete) { c.drawImage(img, BX, BY, BS, BS); c.fillStyle = "rgba(17,17,17,.5)"; c.fillRect(BX, BY, BS, BS); }
+    var s = dir(p.az, p.el), v = A.leds.map(function (l) { return level(dir(-VIEW + (l[0] - 18) / 64 * 2 * VIEW, VIEW - (l[1] - 12) / 64 * 2 * VIEW), s, p.f); }), top = Math.max.apply(null, v);
+    A.leds.forEach(function (l, i) {
+      var a = Math.max(0, 1 + 20 * Math.log10(v[i] / top) / 12), x = BX + off + k * l[0], y = BY + off + k * l[1]; if (a < .02) return;
+      var g = c.createRadialGradient(x, y, 4, x, y, 42); g.addColorStop(0, "rgba(255,214,140," + a + ")"); g.addColorStop(.35, "rgba(232,163,61," + .8 * a + ")"); g.addColorStop(1, "rgba(232,163,61,0)");
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, 42, 0, 7); c.fill();
+    });
+    c.strokeStyle = "#3A3A3A"; c.lineWidth = 3; c.strokeRect(MX, MY, MS, MS); c.lineWidth = 2; c.beginPath(); c.moveTo(MX + MS / 2, MY); c.lineTo(MX + MS / 2, MY + MS); c.moveTo(MX, MY + MS / 2); c.lineTo(MX + MS, MY + MS / 2); c.stroke();
+    var x = MX + MS / 2 + p.az / VIEW * MS / 2, y = MY + MS / 2 - p.el / VIEW * MS / 2;
+    c.strokeStyle = "#5FB3D9"; [22, 36, 50].forEach(function (r, i) { c.globalAlpha = .8 - .25 * i; c.lineWidth = 3; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); }); c.globalAlpha = 1;
+    c.fillStyle = "#5FB3D9"; c.beginPath(); c.arc(x, y, 12, 0, 7); c.fill();
+    c.font = '400 32px "Fira Sans"'; c.fillStyle = "#EDEDED"; c.textAlign = "left"; c.fillText("where the sound is", MX, MY - 24);
+    c.fillStyle = "#9A9A9A"; c.font = '400 28px "Fira Sans"'; c.fillText("45° left", MX, MY + MS + 38); c.textAlign = "right"; c.fillText("45° right", MX + MS, MY + MS + 38);
+    document.getElementById("freq-value").textContent = p.f.toFixed(1) + " kHz";
+  }
+  var live = Talk.beats("live", {
+    base: { az: -24, el: 18, f: 4 },
+    beats: [{}, { az: 26, el: -14 }, { f: 16, demo: { key: "f", seq: [2, 16], duration: 4500 } }],
+    controls: [{ key: "f", input: document.getElementById("freq") }, { key: "az", drag: "x", per: 90 / 620, min: -45, max: 45 }, { key: "el", drag: "y", per: -90 / 620, min: -45, max: 45 }],
+    duration: 1600, draw: draw
+  });
+  img.onload = function () { live.redraw(); };
+})();
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@ Live site: https://mdasx10.github.io/prezzy/
 - `matrices-in-games/` — Moving Pictures with Matrices: Linear Algebra in Video Games (slides in `src/parts/`, built by `src/build.py`; speaking guide in `guide/`)
 - `ct-scanner/` — A CT scanner never takes a picture: rebuilding a slice by solving a linear system (Manim source in `scenes/`, data and images computed by `tools/compute.py`, speaking guide in `guide/`)
 - `doppler-cooling/` — Doppler cooling: how light makes atoms cold (sources in `scenes/` and `tools/`, speaking guide in `guide/`)
+- `sound-camera/` — Sound camera v1: how a board with 32 microphones finds where a sound comes from (Manim sources and `export_data.py` in `scenes/`, which read the board's KiCad project; speaking guide in `guide/`)
 
 Open `index.html` in a browser, or any talk's `index.html` directly (extract first if downloaded as a zip).
 Keys: → / space / L advance, ← / K back, N presenter window with notes, F fullscreen, B blank.
@@ -28,5 +29,6 @@ To update one, ask Claude to republish that folder to its slug.
 | Moving Pictures with Matrices | matrices-in-games | https://claude.ai/artifact/PHJQ521rEjLEcAPA5CE9XS | b46fac2e-5004-4e02-b8c7-103a25fe0c7d |
 | A CT scanner never takes a picture | ct-scanner | https://claude.ai/artifact/3r6qevGtnNNSdqDb7E5tzS | 170d5204-097b-49df-96ec-f5891d0d05df |
 | Doppler cooling | doppler-cooling | https://claude.ai/artifact/Cqdeww3JcMMkYWMiWMzcJR | 5fded0b1-a0ea-4ba6-9e82-7040c18d9c66 |
+| Sound camera v1 | sound-camera | https://claude.ai/artifact/CdYP3YYn8crBZSibdkNusY | 5e2ea3be-fd31-454a-9e2d-33785d56943b |
 
 The Claude pages leave out the source folders (`src/`, `scenes/`, `build/`, `tools/`) and the presenter notes (`presenter-notes.pdf`, `guide/`).
