@@ -174,7 +174,7 @@ now move the microphones to the places they have on the board. _(watch the copy 
 
 → that leaves one spot. How sharp can it be?
 
-> **understand it:** rows 24 mm apart sample the sound too coarsely, because a 16 kHz wave is only 21 mm long. It is the same effect that makes wheels turn backwards in films. The positions came from simulated annealing: a program made random moves and mostly kept the ones that lowered the worst false image, while keeping clear of the lights. Here the leftover is 13.5 dB down. The worst case over all directions is 12.3 dB down to 16 kHz and 16.5 dB down to 10 kHz. The spot is slightly wider than the grid's because the microphones cover a smaller area.
+> **understand it:** rows 24 mm apart sample the sound too coarsely, because a 16 kHz wave is only 21 mm long. It is the same effect that makes wheels turn backwards in films. The positions came from simulated annealing: a program made random moves and mostly kept the ones that lowered the worst false image, while keeping clear of the lights. Here the leftover is 13.5 dB down. The worst case over all directions is 12.3 dB down to 16 kHz and 16.5 dB down to 10 kHz, for ideal microphones in open air. With uneven microphones and the board's own reflections added, it is typically 11 dB at 16 kHz and 13 dB at 8 to 12 kHz. The spot is slightly wider than the grid's because the microphones cover a smaller area.
 
 ### 7. Sharpness and mirror (2 min, from 13:00)
 
@@ -198,7 +198,7 @@ there is a second limit. A sound behind you makes exactly the same delays as its
 
 → that's the physics. Now, how do 32 microphones reach one chip?
 
-> **understand it:** the same rule sets the detail a telescope can see. The widths are measured on the simulated array at half power, straight ahead: 180, 67, 32 and 16 degrees. A larger board would be sharper. All microphones lie in one flat plane, so nothing distinguishes front from back except the board's own shadow, which is not simulated.
+> **understand it:** the same rule sets the detail a telescope can see. The widths are measured on the simulated array at half power, straight ahead: 180, 67, 32 and 16 degrees. A larger board would be sharper. All microphones lie in one flat plane, so nothing distinguishes front from back except the board's own shadow. In simulation, a sound from behind comes out about 12 dB weaker at 4 kHz and 19 dB weaker at 8 kHz. The board can't use that by itself, because it doesn't know how loud the sound was.
 
 ### 8. One-bit sound (2 min, from 15:00)
 
@@ -272,7 +272,7 @@ on the computer, the design passes every check we have.
 
 ![Where it stands, step 1](img/s10-1.jpg)
 
-but nothing has been built, so the soldering and the crystal are untested.
+but nothing has been built, so the soldering and the crystal are untested. In simulation, finding the direction still works from 4 kilohertz up with uneven microphones, noise and an echo. At 2 kilohertz it is unreliable.
 
 > **understand it:** the microphone datasheet gives no recommended solder pattern. Ours copies the part's own terminals. The solder around each sound hole is printed as four pieces with 0.2 mm gaps, because a closed ring would leave the middle of the stencil with nothing to hold it. ST's guide does the same for a nearly identical microphone. The crystal is the one Raspberry Pi recommends, with the same capacitors and resistor as its guide, but it hasn't been tried on this board.
 
