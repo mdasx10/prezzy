@@ -42,7 +42,7 @@ here's a strip of the body, four little squares. Each number is how strongly tha
 
 ![One beam, one sum, step 1](img/s02-1.jpg)
 
-_(advance; the beam fades as it goes)_ every square soaks up some of it. The detector just measures how much got through. Take a log and the absorptions add up: the detector reads one number, the sum, 6.
+_(advance; the beam fades as it goes)_ every square soaks up some of it: I₀ goes in, I comes out, and μ is how strongly each square absorbs. The detector just measures how much got through. Take a log and the absorptions add up: the detector reads one number, the sum, 6.
 
 > **understand it:** Beer–Lambert law. Intensity drops by a factor e^(−μ·length) in each square, so I = I₀·e^(−(μ₁+μ₂+μ₃+μ₄)) for unit-width squares, and −ln(I/I₀) is exactly the sum. Real μ for soft tissue is about 0.2 per cm; dense bone absorbs two to three times more.
 

@@ -44,9 +44,8 @@ Understand it: the ring (the gantry) holds an X-ray tube and an arc of detectors
   <section class="slide" id="beam" data-name="One beam, one sum" data-minutes="0.45">
     <canvas class="fig" width="3840" height="2160" aria-label="An X-ray beam crossing four squares of tissue to a detector"></canvas>
     <div class="eq mid abs" data-step="1" style="left:520px;top:720px" data-tex="\rose{-\ln\frac{I}{I_0}} = \cool{\mu_1 + \mu_2 + \mu_3 + \mu_4}"></div>
-    <p class="small abs" data-step="1" style="left:520px;top:850px;margin:0">I₀ sent in, I came out · μ: how strongly each square absorbs</p>
     <aside class="notes">Say: here's a strip of the body, four little squares. Each number is how strongly that square absorbs X-rays: 1 for soft tissue, 3 for bone. The tube on the left fires a beam at a detector on the right.</aside>
-    <aside class="notes" data-step="1">Say: (advance; the beam fades as it goes) every square soaks up some of it. The detector just measures how much got through. Take a log and the absorptions add up: the detector reads one number, the sum, 6.
+    <aside class="notes" data-step="1">Say: (advance; the beam fades as it goes) every square soaks up some of it: I₀ goes in, I comes out, and μ is how strongly each square absorbs. The detector just measures how much got through. Take a log and the absorptions add up: the detector reads one number, the sum, 6.
 Understand it: Beer–Lambert law. Intensity drops by a factor e^(−μ·length) in each square, so I = I₀·e^(−(μ₁+μ₂+μ₃+μ₄)) for unit-width squares, and −ln(I/I₀) is exactly the sum. Real μ for soft tissue is about 0.2 per cm; dense bone absorbs two to three times more.</aside>
     <aside class="notes" data-step="2">Say: and the catch: move the bone to the front and the detector still reads 6. One beam tells you how much, never where.
 Next: so let's give it more beams, on the smallest patient possible.</aside>
@@ -306,8 +305,12 @@ Understand it: if asked "why not just use more beams at the same angle?": parall
         x.fillStyle = rgba(teal, .1 + .22 * m); x.fillRect(left[i], Y0 + lift, size, size);
         x.strokeStyle = rgba(teal, .8); x.lineWidth = 3; x.strokeRect(left[i], Y0 + lift, size, size);
         txt(x, String(m), left[i] + size / 2, yb + lift, { size: 52, weight: 600, color: m > 2 ? css("ground") : css("ink"), halo: m > 2 ? 0 : 8 });
+        // its symbol in the equation; it steps aside while the squares pass each other
+        txt(x, "μ" + "₁₂₃₄"[i], left[i] + size / 2, Y0 + size + 36, { size: 36, color: teal, alpha: clamp(p.t * 4, 0, 1) * clamp(Math.abs(2 * p.swap - 1) * 2 - 1, 0, 1) });
       });
+      txt(x, "I₀ in", 394, yb - 44, { color: rose, alpha: clamp(p.t * 4, 0, 1) });
       var r = clamp((p.t - .9) * 10, 0, 1);
+      txt(x, "I out", 1240, yb - 44, { color: rose, alpha: r });
       txt(x, "6", 1380, yb, { size: 86, weight: 600, color: rose, align: "left", alpha: r });
       txt(x, "same reading", 1380, yb + 80, { color: css("warm"), align: "left", alpha: clamp(p.swap * 2 - 1, 0, 1) });
     }
