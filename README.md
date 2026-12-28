@@ -8,7 +8,7 @@ Live site: https://mdasx10.github.io/prezzy/
 - `matrices-in-games/` — Moving Pictures with Matrices: Linear Algebra in Video Games (slides in `src/parts/`, built by `src/build.py`; speaking guide in `guide/`)
 - `ct-scanner/` — A CT scanner never takes a picture: rebuilding a slice by solving a linear system (Manim source in `scenes/`, data and images computed by `tools/compute.py`, speaking guide in `guide/`)
 - `doppler-cooling/` — Doppler cooling: how light makes atoms cold (sources in `scenes/` and `tools/`, speaking guide in `guide/`)
-- `crystal-levels/` — Same atom, different colour: why energy levels change in a crystal lattice (live figures in `figures.js`, Manim source in `scenes/`, numbers and images from `tools/`, speaking guide in `guide/`)
+- `crystal-levels/` — Same atom, different colour: why energy levels change in a crystal lattice, and in glass (live figures in `figures.js`, Manim source in `scenes/`, numbers and images from `tools/`, speaking guide in `guide/`)
 - `sound-camera/` — Sound camera v1: how a board with 32 microphones finds where a sound comes from (Manim sources and `export_data.py` in `scenes/`, which read the board's KiCad project; speaking guide in `guide/`)
 
 Open `index.html` in a browser, or any talk's `index.html` directly (extract first if downloaded as a zip).

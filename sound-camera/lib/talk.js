@@ -182,7 +182,7 @@
       for (key in to) mid[key] = (typeof to[key] === "number" && typeof from[key] === "number") ? from[key] : to[key];
       running = true;
       (function frame(now) {
-        var u = Math.min(1, (now - t0) / dur), e = ease(u), p = {};
+        var u = Math.max(0, Math.min(1, (now - t0) / dur)), e = ease(u), p = {};
         for (key in to) p[key] = (typeof to[key] === "number" && typeof mid[key] === "number") ? mid[key] + (to[key] - mid[key]) * e : to[key];
         render(p);
         if (u < 1) raf = requestAnimationFrame(frame); else { running = false; if (done) done(); }
@@ -195,7 +195,7 @@
       controls.forEach(function (c) { if (c.key === d.key) c.input.addEventListener("pointerdown", function once() { c.input.removeEventListener("pointerdown", once); if (live) { live = false; cancelAnimationFrame(raf); sweeps.delete(sw); running = false; } }); });
       (function frame(now) {
         if (!live) return;
-        var u = Math.min(1, (now - t0) / dd), x = u * (n - 1), i = Math.min(n - 2, Math.floor(x)), f = ease(x - i), p = {};
+        var u = Math.max(0, Math.min(1, (now - t0) / dd)), x = u * (n - 1), i = Math.min(n - 2, Math.floor(x)), f = ease(x - i), p = {};
         for (var key in shown) p[key] = shown[key];
         p[d.key] = seq[i] + (seq[i + 1] - seq[i]) * f;
         if (d.round) p[d.key] = Math.round(p[d.key]);
