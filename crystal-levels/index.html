@@ -135,9 +135,21 @@ Understand it: with links out to the fourth neighbour the upper band fits to 0.0
     <aside class="notes">Say: one atom, one jump, one line. Same as before.</aside>
     <aside class="notes" data-step="1">Say: in the crystal the levels bend with k. And a photon can lift an electron but it can't really push it sideways, so k stays the same. The jump is straight up.
 Understand it: the photon's own k is 2π/λ, about 0.003 per ångström here, against π/a = 0.63. That's a couple of hundred times smaller.</aside>
-    <aside class="notes" data-step="2">Say: so slide along k and the jump changes size. (let it run) One line has become a whole range, and it starts at the smallest jump. (point at the left edge) That's the gap. Anything below it goes straight through. Diamond's gap is bigger than any photon you can see, so diamond is clear.
-Next: so overlap explains a lot. But it can't explain our ruby. Here's why.
+    <aside class="notes" data-step="2">Say: so slide along k and the jump changes size. (let it run) One line has become a whole range, and it starts at the smallest jump. (point at the left edge) That's the gap. Anything below it goes straight through.
+Next: and that edge is something you can see with your own eyes.
 Understand it: diamond's gap is 5.5 eV and visible photons stop at about 3.3. In this toy crystal, 3.79 eV at ka = π up to 6.98 eV at k = 0; the lone atom's line was at 5.08. The smallest jump here is vertical, a direct gap. Silicon's isn't, which is why it absorbs weakly near its edge. Drag along the bands to move k.</aside>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide" id="spacing" data-name="Diamond, silicon, tin" data-minutes=".75">
+    <canvas class="full" width="2880" height="1620" aria-label="Measured band gap against the distance between atoms for diamond, silicon, germanium and grey tin"></canvas>
+    <aside class="notes">(short on time? press right three times and carry on)
+Say: real crystals now. Diamond: atoms packed very close, and a huge gap, five and a half electronvolts. (point at the coloured strip) Visible light doesn't have enough energy to cross it, so it goes straight through. Diamond is clear.</aside>
+    <aside class="notes" data-step="1">Say: silicon has the same arrangement of atoms, only spaced further apart. (ask the room) Above or below the coloured strip? (advance) Below. Every visible photon can cross. That's why a silicon chip is a grey mirror and a diamond is a window.
+Understand it: silicon's gap is 1.12 eV at room temperature, in the infrared (1107 nm). All four crystals have the diamond structure and four outer electrons per atom.</aside>
+    <aside class="notes" data-step="2">Say: germanium, smaller still. And grey tin: the gap is gone.
+Next: so overlap explains a lot. But it can't explain our ruby. Here's why.
+Understand it: here the gap is the fork itself. Each bond is a pair, with its two electrons in α − β, and the empty states start from α + β. Closer atoms, bigger β, bigger gap. (In the chain, closer atoms widen the bands and shrink the gap instead: which one wins depends on the crystal.) These are also different elements, so spacing isn't the only thing that changes. Gaps at 300 K: diamond 5.47, Si 1.12, Ge 0.66, α-Sn about 0 eV. Bond lengths 1.54, 2.35, 2.45, 2.81 Å.</aside>
   </section>
 
   <!-- 7 -->
@@ -253,8 +265,22 @@ Understand it: 9B + 3C is the first-order result: 15,290 cm⁻¹ with ruby's B a
     <aside class="notes" data-step="2">Say: so the crystal moves one end of a jump and not the other. The hills moved by 67 nanometres between the two gems. The line moved by 11. (pause) Both stones absorb different colours, but when they glow, they both glow deep red.
 Understand it: after absorbing, the ion drops without light into ²E and gets stuck for milliseconds, because going home needs another spin flip. Then it emits at 694.3 nm (ruby) or about 683 nm (emerald). That long wait is what let Maiman build the first laser out of ruby in 1960.</aside>
     <aside class="notes" data-step="3">Say: this is the same emerald from the first slide, in the dark, with a light shone in from the top. (let them look) Green stone. Red glow.
-Next: everything so far has been a crystal. Here's something that isn't.
+Next: that sharp red line turned out to be a measuring instrument.
 Understand it: the Smithsonian's record has no caption for this photo. Reading the red cone as chromium's glow is my interpretation: it follows the beam, and emerald is known to fluoresce red at 680–683 nm. If you're asked, say so.</aside>
+  </section>
+
+  <!-- 11b -->
+  <section class="slide" id="press" data-name="Ruby as a pressure gauge" data-minutes=".75">
+    <canvas class="full" width="2880" height="1620" aria-label="A ruby chip between two diamonds, and the wavelength of its red line against pressure"></canvas>
+    <div class="at eq s" data-step="1" style="left:1000px;top:62px" data-tex="P = \frac{A}{B}\left[\Big(\frac{\lambda}{\lambda_0}\Big)^{B} - 1\right]"></div>
+    <div class="control" style="left:1000px;top:905px;width:780px">
+      <input id="p-slider" type="range" min="0" max="80" step="0.5" value="0" aria-label="pressure">
+    </div>
+    <aside class="notes">(short on time? press right twice and carry on)
+Say: if the lattice sets the levels, then squeezing the lattice should move them. (ask the room) So put a crumb of ruby between two diamonds and press.</aside>
+    <aside class="notes" data-step="1">Say: the red line slides, smoothly, by an amount people have measured very carefully. (let it run) So you shine a light in, read the colour of the glow, and that tells you the pressure. It's how a lot of high-pressure labs know what pressure they're at. (drag it)
+Next: everything so far has been a crystal. Here's something that isn't.
+Understand it: Mao, Xu and Bell 1986: P = (A/B)[(λ/λ₀)^B − 1], A = 1904 GPa, B = 7.665 (fitted constants, not the B from the last slide), λ₀ = 694.24 nm, calibrated to 80 GPa. That's nearly 800,000 atmospheres. The line moves to the red, not the blue: squeezing makes chromium's electrons spread onto the oxygens, so they repel each other less and the spin flip gets cheaper. Meanwhile the colour bands move the other way, to higher energy.</aside>
   </section>
 
   <!-- 12 -->
@@ -365,31 +391,6 @@ Understand it: Anderson shared the 1977 Nobel Prize for work on disordered solid
     <aside class="notes">Leave this up for questions, or jump back with T.</aside>
   </section>
 
-  <!-- back pocket -->
-  <section class="slide" id="spacing" data-name="Diamond, silicon, tin" data-module="Back pocket" data-transition="fade">
-    <canvas class="full" width="2880" height="1620" aria-label="Measured band gap against the distance between atoms for diamond, silicon, germanium and grey tin"></canvas>
-    <aside class="notes">(not in the running order: jump here with T if someone asks about real crystals)
-Say: real crystals now. Diamond: atoms packed very close, and a huge gap, five and a half electronvolts. (point at the coloured strip) Visible light doesn't have enough energy to cross it, so it goes straight through. Diamond is clear.</aside>
-    <aside class="notes" data-step="1">Say: silicon has the same arrangement of atoms, only spaced further apart. (ask the room) Above or below the coloured strip? (advance) Below. Every visible photon can cross. That's why a silicon chip is a grey mirror and a diamond is a window.
-Understand it: silicon's gap is 1.12 eV at room temperature, in the infrared (1107 nm). All four crystals have the diamond structure and four outer electrons per atom.</aside>
-    <aside class="notes" data-step="2">Say: germanium, smaller still. And grey tin: the gap is gone.
-Next: jump back with T.
-Understand it: here the gap is the fork itself. Each bond is a pair, with its two electrons in α − β, and the empty states start from α + β. Closer atoms, bigger β, bigger gap. (In the chain, closer atoms widen the bands and shrink the gap instead: which one wins depends on the crystal.) These are also different elements, so spacing isn't the only thing that changes. Gaps at 300 K: diamond 5.47, Si 1.12, Ge 0.66, α-Sn about 0 eV. Bond lengths 1.54, 2.35, 2.45, 2.81 Å.</aside>
-  </section>
-
-  <!-- back pocket -->
-  <section class="slide" id="press" data-name="Ruby as a pressure gauge" data-transition="fade">
-    <canvas class="full" width="2880" height="1620" aria-label="A ruby chip between two diamonds, and the wavelength of its red line against pressure"></canvas>
-    <div class="at eq s" data-step="1" style="left:1000px;top:62px" data-tex="P = \frac{A}{B}\left[\Big(\frac{\lambda}{\lambda_0}\Big)^{B} - 1\right]"></div>
-    <div class="control" style="left:1000px;top:905px;width:780px">
-      <input id="p-slider" type="range" min="0" max="80" step="0.5" value="0" aria-label="pressure">
-    </div>
-    <aside class="notes">(not in the running order: jump here with T if someone asks what the red line is good for)
-Say: if the lattice sets the levels, then squeezing the lattice should move them. (ask the room) So put a crumb of ruby between two diamonds and press.</aside>
-    <aside class="notes" data-step="1">Say: the red line slides, smoothly, by an amount people have measured very carefully. (let it run) So you shine a light in, read the colour of the glow, and that tells you the pressure. It's how a lot of high-pressure labs know what pressure they're at. (drag it)
-Next: jump back with T.
-Understand it: Mao, Xu and Bell 1986: P = (A/B)[(λ/λ₀)^B − 1], A = 1904 GPa, B = 7.665 (fitted constants, not the B from the last slide), λ₀ = 694.24 nm, calibrated to 80 GPa. That's nearly 800,000 atmospheres. The line moves to the red, not the blue: squeezing makes chromium's electrons spread onto the oxygens, so they repel each other less and the spin flip gets cheaper. Meanwhile the colour bands move the other way, to higher energy.</aside>
-  </section>
 </div>
 <script src="figures.js"></script>
 </body>
