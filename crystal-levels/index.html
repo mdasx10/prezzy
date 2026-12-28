@@ -13,6 +13,7 @@
 <script src="media/manim/Split/manifest.js"></script>
 <script src="lib/manim-steps.js"></script>
 <script src="lib/talk.js"></script>
+<script src="lib/live.js"></script>
 <style>
   canvas.full { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
   .tag { position: absolute; font-size: 36px; line-height: 1.25; white-space: nowrap; }
@@ -73,7 +74,7 @@ Understand it: ħ²/2mw² = 3.81/2.25 = 1.69 eV, so E₁ = −4 × 1.69 = −6.7
     </div>
     <aside class="notes">Say: two identical atoms, twelve ångströms apart. They don't know about each other. Same levels, twice. On the right I'm going to plot those levels against the distance between the atoms.
 Understand it: 12 Å is about five times a normal bond length.</aside>
-    <aside class="notes" data-step="1">Say: push them together. (let it run) The waves start to overlap, and one level becomes two. (point at the right-hand plot, the fork) The top level splits first, because its wave sticks out furthest. The bottom one barely notices.
+    <aside class="notes" data-step="1">Say: push them together. (let it run, or grab an atom and do it yourself) The waves start to overlap, and one level becomes two. (point at the right-hand plot, the fork) The top level splits first, because its wave sticks out furthest. The bottom one barely notices.
 Understand it: outer electrons do the bonding and carry the colour; inner ones stay atomic. The splitting grows roughly exponentially as the tails overlap. At 5 Å the upper pair is at −2.41 and −1.18 eV, the lower pair at −6.98 and −6.77 eV.</aside>
     <aside class="notes" data-step="2">Say: why two? The waves can meet in step, or out of step. In step, they add up in the middle. Out of step, they cancel there, and that costs energy.
 Next: that's the picture. The maths behind it is a two by two matrix, and we'll use it twice.
@@ -136,7 +137,7 @@ Understand it: with links out to the fourth neighbour the upper band fits to 0.0
 Understand it: the photon's own k is 2π/λ, about 0.003 per ångström here, against π/a = 0.63. That's a couple of hundred times smaller.</aside>
     <aside class="notes" data-step="2">Say: so slide along k and the jump changes size. (let it run) One line has become a whole range, and it starts at the smallest jump. (point at the left edge) That's the gap. Anything below it goes straight through. Diamond's gap is bigger than any photon you can see, so diamond is clear.
 Next: so overlap explains a lot. But it can't explain our ruby. Here's why.
-Understand it: diamond's gap is 5.5 eV and visible photons stop at about 3.3. In this toy crystal, 3.79 eV at ka = π up to 6.98 eV at k = 0; the lone atom's line was at 5.08. The smallest jump here is vertical, a direct gap. Silicon's isn't, which is why it absorbs weakly near its edge. Drag sideways to move k.</aside>
+Understand it: diamond's gap is 5.5 eV and visible photons stop at about 3.3. In this toy crystal, 3.79 eV at ka = π up to 6.98 eV at k = 0; the lone atom's line was at 5.08. The smallest jump here is vertical, a direct gap. Silicon's isn't, which is why it absorbs weakly near its edge. Drag along the bands to move k.</aside>
   </section>
 
   <!-- 7 -->
@@ -151,7 +152,7 @@ Understand it: diamond's gap is 5.5 eV and visible photons stop at about 3.3. In
 Understand it: drawn as a flat grid with 3 chromiums in 288 sites; the real lattice is three-dimensional. Mean separation at 1% is several site spacings, and the 3d orbital is compact. (Heavily doped ruby does show weak pair effects.)</aside>
     <aside class="notes" data-step="1">Say: zoom in on one. Each chromium is caged by six oxygens, and each oxygen is negative. The blue cloud is one of chromium's outer electrons, shaped like a four-leaf clover, and right now its leaves point straight at the oxygens. Negative next to negative. (point at the right) So its energy goes up.
 Understand it: the cloud is 2,600 points drawn from the actual d(x²−y²) probability; the two blues are the two signs of the wave. The dashed line is the energy the electron would have if the oxygens' charge were smeared evenly over a sphere.</aside>
-    <aside class="notes" data-step="2">Say: same cloud, same oxygens. Just turn it. (let it turn, then drag the slider) Now the leaves point between the oxygens, and the energy drops. (point at the formula) Four oxygens around the circle, so it repeats four times. Remember the one and the five.
+    <aside class="notes" data-step="2">Say: same cloud, same oxygens. Just turn it. (let it turn, then drag along the curve) Now the leaves point between the oxygens, and the energy drops. (point at the formula) Four oxygens around the circle, so it repeats four times. Remember the one and the five.
 Understand it: exact for this orbital in a perfect octahedral field, with Dq as the unit of energy: +6 Dq pointing at the oxygens, −4 Dq pointing between. At in-between angles the cloud is a mixture of two orbitals and the curve is its average energy, not a level.</aside>
     <aside class="notes" data-step="3">Say: the difference between the best and worst direction has a name. Ten D q. It measures how hard the neighbours push.
 Next: so where do the one and the five come from? You've already solved it.
@@ -189,7 +190,7 @@ Understand it: the transition is ⁴A₂ → ⁴T₂ and its energy is exactly 1
   </section>
 
   <!-- 8b -->
-  <section class="slide" id="size" data-name="How big is the gap?" data-minutes="1.5">
+  <section class="slide" id="size" data-name="How big is the gap?" data-minutes="1.25">
     <canvas class="full" width="2880" height="1620" aria-label="10 Dq against chromium-oxygen distance on logarithmic axes: ruby's measured value and the point-charge result"></canvas>
     <div class="at eq m" style="left:110px;top:120px" data-tex="V(\mathbf r) = \sum_{i=1}^{6} \frac{\violet{2}e^2}{4\pi\varepsilon_0\,|\mathbf r - \mathbf R_i|}"></div>
     <div class="at eq s" data-step="1" style="left:110px;top:325px" data-tex="= \text{const} + \frac{35}{4}\,\frac{\violet{2}e^2}{4\pi\varepsilon_0\,a^5}\Big(x^4+y^4+z^4-\tfrac35 r^4\Big) + \cdots"></div>
@@ -216,7 +217,7 @@ Understand it: 0.54/2.24 = 24%. In ligand-field theory each chromium orbital tha
     <img class="gem" id="gem-r" src="media/img/ruby.jpg" alt="Ruby" style="left:1290px;top:165px;width:520px">
     <aside class="notes">Say: this is the visible spectrum, and the dark hills are what chromium eats. Emerald's gap is two electronvolts. Turn that into a wavelength, h c over the gap, and it eats orange, around 620. A second hill eats the violet. What's left in the valley is green. (point at the disc) That disc is the computed colour of what gets through.
 Understand it: a model, not a measured spectrum: two bell-shaped bands centred on the published band positions (620 and 429 nm), 3400 cm⁻¹ wide, in a thick stone. The disc is the light that survives, turned into a screen colour with the standard eye-response curves and scaled to full brightness.</aside>
-    <aside class="notes" data-step="1">Say: now make the gap twelve percent bigger. That's all. (let it run) The hills slide, the green gets eaten, and the red opens up. (pause) Emerald turns into ruby. (drag the slider back and forth)
+    <aside class="notes" data-step="1">Say: now make the gap twelve percent bigger. That's all. (let it run) The hills slide, the green gets eaten, and the red opens up. (pause) Emerald turns into ruby. (pull the hill back and forth along the colours)
 Next: great. So why is the gap bigger in ruby? There's an obvious answer, and it's wrong.
 Understand it: 2.00 eV to 2.24 eV, or 16,130 to 18,070 cm⁻¹. Bands at 553 and 410 nm for ruby. In-between colours on the slider are what the model gives; real stones like alexandrite sit near the crossover and look green in daylight and red by candlelight.</aside>
   </section>
@@ -278,9 +279,9 @@ Understand it: the ten are fluoride, tellurite, phosphate and silica glasses, 1.
     </div>
     <aside class="notes">Say: everything so far used one thing: the pattern repeats. (point left) Every atom has three links, and every ring has six sides. (point right) And it has bands and a gap.
 Understand it: a flat stand-in for a real crystal, 160 atoms in an endless sheet. Every thin line on the right is a computed level.</aside>
-    <aside class="notes" data-step="1">Say: now I'll wreck it. (let it run) Swap links, one at a time. Rings with five sides, seven, eight. The pattern is gone, and so is k: there's no "next atom along" any more. That's glass. (ask the room) Hands up if you think the gap is gone too.
+    <aside class="notes" data-step="1">Say: now I'll wreck it. (let it run; P stops it on one swap, P again carries on) Swap links, one at a time. Rings with five sides, seven, eight. The pattern is gone, and so is k: there's no "next atom along" any more. That's glass. (ask the room) Hands up if you think the gap is gone too.
 Understand it: 40 link swaps, each followed by letting the atoms settle. Bloch's theorem needs the repeat, so ka stops meaning anything. The picture of glass as a random network with the crystal's local bonding is Zachariasen's, from 1932.</aside>
-    <aside class="notes" data-step="2">Say: (pause) still there. You knew that already: a window is glass, and visible light goes straight through it. (drag the slider back and forth) Crystal, glass. The gap doesn't care.
+    <aside class="notes" data-step="2">Say: (pause) still there. You knew that already: a window is glass, and visible light goes straight through it. (drag the network sideways, back and forth) Crystal, glass. The gap doesn't care.
 Next: which is strange, because I just threw away the thing we used to get the bands. So why does it survive?
 Understand it: in this model the gap is 1.10 β at every stage of the scramble, worked out from the full matrix (480 by 480) at the start, middle and end.</aside>
   </section>
@@ -304,24 +305,25 @@ Understand it: this is Weaire and Thorpe's result from 1971, made for amorphous 
   <!-- 15 -->
   <section class="slide" id="which" data-name="Which one is the glass?" data-transition="fade" data-minutes="1">
     <canvas class="full" width="2880" height="1620" aria-label="Two boxes of simulated atoms that look the same; one flows and one is stuck"></canvas>
-    <aside class="notes">Say: two boxes of the same atoms. One is a liquid. One is a glass. (ask the room) Which is which? Hands up for left. Hands up for right. (wait for the hands)</aside>
-    <aside class="notes" data-step="1">Say: let's press play. I'm following nine atoms in each. (let it run, about nine seconds)
+    <aside class="notes">Say: two boxes of the same atoms. One is a liquid. One is a glass. (ask the room) Which one's the glass? Hands up for left. Hands up for right. (wait for the hands, then click the box most of them picked)</aside>
+    <aside class="notes" data-step="1">Say: let's press play. I'm following nine atoms in each. (let it run, about nine seconds; S slows it down)
 Understand it: a computer simulation, 400 atoms of two sizes in each box, same density. The left is at temperature 0.7 and the right at 0.2, in the model's units. Both clips cover the same stretch of time. Drag sideways to move through it.</aside>
-    <aside class="notes" data-step="2">Say: left, liquid. Right, glass. On the left everybody wanders off. On the right they just rattle.</aside>
+    <aside class="notes" data-step="2">Say: left, liquid. Right, glass. (look at what they picked) On the left everybody wanders off. On the right they just rattle.</aside>
     <aside class="notes" data-step="3">Say: so what's different about the arrangement? (pause) Count the neighbours. Six point six. And six point six. As far as anyone can see from a photo, they're the same.
 Next: and the difference in how they move is enormous.
 Understand it: neighbours counted out to the first dip in the spacing curve (1.45 atom widths). The cold box does have slightly sharper spacing: its first peak is 4.6 against 3.1. So "the same" means "far too similar to explain what happens next", which is how the field puts it: the relaxation time grows by many orders of magnitude while ordinary measures of structure change only modestly.</aside>
   </section>
 
   <!-- 16 -->
-  <section class="slide" id="thick" data-name="Why is glass solid?" data-transition="fade" data-minutes=".75">
+  <section class="slide" id="thick" data-name="Why is glass solid?" data-transition="fade" data-minutes="1">
     <canvas class="full" width="2880" height="1620" aria-label="Viscosity of a reference glass against temperature, on a scale of powers of ten"></canvas>
-    <div class="control" style="left:330px;top:955px;width:1060px;direction:rtl">
+    <div class="control" data-step="1" data-enter="none" style="left:330px;top:955px;width:1060px;direction:rtl">
       <input id="t-slider" type="range" min="540" max="1555" step="1" value="1500" aria-label="temperature">
     </div>
-    <aside class="notes">Say: this is real glass, measured. At fifteen hundred degrees it pours like honey. Now cool it down. Every step up this side is a hundred times thicker.</aside>
-    <aside class="notes" data-step="1">Say: (let it climb) No jump. No moment where it freezes. It just gets thicker, and thicker, billions of times thicker, until it's what we call a solid. (point at pitch) Pitch drips about once every ten years. This went past that long ago.
-Understand it: NIST's reference glass 717a, a borosilicate. The curve is NIST's own fit. Certified from 932 to 1555 °C; the colder part is given for information only. 10^1.2 Pa·s at 1500 °C, 10^10.8 at 545 °C. Pitch is about 2.3 × 10⁸ Pa·s, from the pitch drop experiment.</aside>
+    <aside class="notes">Say: this is real glass, measured. At fifteen hundred degrees it pours like honey. Every step up this side is a hundred times thicker. (ask the room) Now cool it down. Where does it turn solid? (draw what they say, starting at the white dot; a click wipes it)
+Understand it: water would jump: runny at 1 degree, solid at minus 1. So a sudden step is a fair guess. You can skip the drawing and just advance.</aside>
+    <aside class="notes" data-step="1">Say: (let it climb past their line) No jump. No moment where it freezes. It just gets thicker, billions of times thicker, until we call it a solid. (point at pitch) Pitch drips about once every ten years. This went past that long ago.
+Understand it: NIST's reference glass 717a, a borosilicate. The curve is NIST's own fit. Certified from 932 to 1555 °C; the colder part is given for information only. 10^1.2 Pa·s at 1500 °C, 10^10.8 at 545 °C. Pitch is about 2.3 × 10⁸ Pa·s, from the pitch drop experiment. Drag along the graph to stop at any temperature.</aside>
     <aside class="notes" data-step="2">Say: so why? The arrangement barely changes, and it gets billions of times slower. (pause) Nobody knows. There are several good theories, they disagree about the cause, and they all fit the data. Phil Anderson called it probably the deepest unsolved problem in solid state theory. That was 1995. It's still open.
 Next: so, back to where we started.
 Understand it: Anderson shared the 1977 Nobel Prize for work on disordered solids and magnets; his line, in full, is "the deepest and most interesting unsolved problem in solid state theory is probably the theory of the nature of glass and the glass transition". The split is roughly whether there's a hidden phase transition to an "ideal glass" that you can never quite reach, or whether it's purely about motion getting jammed. A review from October 2026 (Pica Ciamarra, arXiv:2610.36071) says the theories "can all account reasonably well for the same relaxation data", so the work now is finding experiments and simulations that tell them apart. Counting from a runny liquid to the glass transition, the slowdown is about 14 orders of magnitude.</aside>

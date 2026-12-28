@@ -138,7 +138,9 @@
   fig("two", {
     base: { a: 12, tag: 0 },
     beats: [{}, { a: 5, duration: 4200 }, { tag: 1 }],
-    controls: [{ key: "a", input: $("a-slider") }],
+    controls: [{ key: "a", input: $("a-slider") },
+      { key: "a", min: 4.5, max: 12, area: [120, 60, 1060, 1060], at: function (x) { return Math.abs(x - 590) / 25; } },             // grab an atom
+      { key: "a", min: 4.5, max: 12, area: [1250, 170, 1800, 870], at: function (x) { return 4 + (x - 1250) / 540 * 8; } }],         // or slide along the plot
     draw: function (g, p) {
       var cs = centres(2, p.a), st = pair(p.a), sx = 50, X = 590;
       well(g, cs, W0, X, sx, 120, 1060);
@@ -174,7 +176,7 @@
   fig("pair", {
     base: { a: 5, al: 0, be: 0, num: 0 },
     beats: [{}, { al: 1 }, { be: 1 }, { num: 1, demo: { key: "a", seq: [5, 9, 5], duration: 4200 } }],
-    controls: [{ key: "a", drag: "x", per: .008, min: 4.5, max: 12 }],
+    controls: [{ key: "a", min: 4.5, max: 12, area: [1130, 130, 1760, 860], at: function (x) { return 4 + (x - 1130) / 630 * 8; } }],
     draw: function (g, p) {
       var x0 = 1130, x1 = 1760, x = function (a) { return x0 + (a - 4) / 8 * (x1 - x0); }, y = function (e) { return 480 - (e + 1.8) * 400; };
       line(g, x0, 130, x0, 860, RULE, 2); line(g, x0, 860, x1, 860, RULE, 2); txt(g, "energy", x0 - 14, 104, { c: MUTED, s: 28 }); txt(g, "distance between the atoms →", x1, 900, { c: MUTED, s: 28, al: "right" });
@@ -241,7 +243,7 @@
   /* ------------------------------------------------- 5. line -> range of light */
   fig("light", {
     base: { b: 0, k: 0, f: 0 }, beats: [{}, { b: 1, duration: 1400 }, { k: 1, f: 1, duration: 3600 }],
-    controls: [{ key: "k", drag: "x", per: .0016, min: 0, max: 1 }],
+    controls: [{ key: "k", min: 0, max: 1, area: [240, 110, 900, 900], when: function (p, s) { return s > 1; }, at: function (x) { return (x - 260) / 620; } }],
     draw: function (g, p) {
       var x = function (u) { return 260 + u * 620; }, b = smooth(p.b);
       var E1 = function (k) { return mix(LV[0][0], lower(k), b); }, E2 = function (k) { return mix(LV[0][1], upper(k, 1), b); }, hf = function (u) { return E2(u * Math.PI) - E1(u * Math.PI); };
@@ -252,7 +254,7 @@
       var gr = g.createLinearGradient(xa, 0, xb, 0); gr.addColorStop(0, "#5b5570"); gr.addColorStop(1, "#8d86ad"); g.fillStyle = gr; g.fillRect(xa, ys, xb - xa, 130);
       var now = hf(p.k), g0 = hf(p.f), g1 = hf(0); g.fillStyle = "#0b0b0b"; g.fillRect(xe(g0) - 5, ys, xe(g1) - xe(g0) + 10, 130); line(g, xe(now), ys, xe(now), ys + 130, WARM, 5, b * (p.f > 0 ? 1 : 0));
       txt(g, now.toFixed(1) + " eV", xe(now), ys - 34, { c: WARM, al: "center" });
-      txt(g, "absorbed", (xe(g0) + xe(g1)) / 2, ys + 66, { al: "center", c: MUTED, a: smooth(p.f * 3 - 2) });
+      txt(g, "absorbed", (xe(g0) + xe(g1)) / 2, ys + 66, { al: "center", c: MUTED, a: smooth(p.f * 3 - 2) * smooth((Math.abs(xe(now) - (xe(g0) + xe(g1)) / 2) - 75) / 30) });      // out of the marker's way
       txt(g, "photon energy →", xa, ys + 168, { c: MUTED, s: 28 });
     }
   });
@@ -293,7 +295,9 @@
   fig("ion", {
     base: { z: 0, D: 2.6, phi: 0, yaw: .42, gap: 0, ax: 0 },
     beats: [{}, { z: 1, D: 1, ax: 1, duration: 1900 }, { phi: 45, duration: 2400 }, { gap: 1 }],
-    controls: [{ key: "phi", input: $("phi-slider") }, { key: "yaw", drag: "x", per: .006 }],
+    controls: [{ key: "phi", input: $("phi-slider") },
+      { key: "phi", min: 0, max: 90, area: [1240, 215, 1780, 830], when: function (p, s) { return s > 1; }, at: function (x) { return (x - 1240) / 540 * 90; } },
+      { key: "yaw", drag: "x", per: .006, area: [120, 60, 1100, 1060], when: function (p, s) { return s > 0; } }],
     draw: function (g, p) {
       var z = smooth(p.z), sc = 1 + z * 9, fade = clamp(1 - p.z * 1.8);
       if (fade > .01) {
@@ -373,7 +377,8 @@
   function through(dq) { var c = [0, 0, 0]; for (var l = 380; l <= 750; l += 3) { var I = Math.pow(l / 560, -5) / (Math.exp(14387770 / l / 6500) - 1) * Math.pow(10, -OD * absorb(l, dq)), q = xyz(l); for (var i = 0; i < 3; i++) c[i] += I * q[i]; } return rgb(c); }
   fig("colour", {
     base: { dq: 16130 }, beats: [{}, { dq: 18070, duration: 4500 }],
-    controls: [{ key: "dq", input: $("dq-slider") }],
+    controls: [{ key: "dq", input: $("dq-slider") },
+      { key: "dq", min: 15500, max: 18500, area: [140, 180, 1140, 760], at: function (x) { return 1e7 / (380 + (x - 140) / 1000 * 370); } }],     // pull the hill along the spectrum
     draw: function (g, p) {
       var x0 = 140, x1 = 1140, y0 = 180, y1 = 760, l, x = function (l) { return x0 + (l - 380) / 370 * (x1 - x0); }, y = function (a) { return y1 - a / 1.3 * (y1 - y0 - 40); };
       spectrumBar(g, x0, y0, x1 - x0, y1 - y0, 380, 750, .92);
@@ -434,7 +439,7 @@
   function mao(P) { return D.mao.l0 * Math.pow(1 + P * D.mao.B / D.mao.A, 1 / D.mao.B); }
   fig("press", {
     base: { P: 0, on: 0 }, beats: [{}, { on: 1, P: 50, duration: 3600 }],
-    controls: [{ key: "P", input: $("p-slider") }],
+    controls: [{ key: "P", input: $("p-slider") }, { key: "P", min: 0, max: 80, area: [1000, 230, 1780, 830], at: function (x) { return (x - 1000) / 780 * 80; } }],
     draw: function (g, p) {
       var cx = 470, cy = 530, gap = mix(46, 26, p.P / 80);
       [-1, 1].forEach(function (s) {
@@ -506,7 +511,7 @@
   function gapOf(E) { var lo = -9, hi = 9; E.concat([-Q.beta, Q.beta]).forEach(function (e, k) { e < -.55 ? lo = Math.max(lo, e) : hi = Math.min(hi, e); }); return [lo, hi]; }
   fig("net", {
     base: { s: 0, lv: 1, q: 0 }, beats: [{}, { s: Q.S, lv: 0, q: 1, duration: 6500 }, { lv: 1, q: 0 }],
-    controls: [{ key: "s", input: $("s-slider"), min: 0, max: Q.S }],
+    controls: [{ key: "s", input: $("s-slider"), min: 0, max: Q.S }, { key: "s", drag: "x", per: Q.S / 776, min: 0, max: Q.S, area: [114, 94, 902, 950] }],
     draw: function (g, p) {
       sheet(g, p.s); var E = levelsOf(p.s, Q.gamma), G = gapOf(E), m = enY((G[0] + G[1]) / 2);
       lines(g, E, p.lv); txt(g, "energy", LX, 60, { c: MUTED, s: 28 });
@@ -541,10 +546,12 @@
     g.restore();
   }
   fig("which", {
-    base: { t: 0, tr: 0, nm: 0, nb: 0 }, beats: [{}, { t: 1, tr: 1, duration: 9000 }, { nm: 1 }, { nb: 1 }],
-    controls: [{ key: "t", drag: "x", per: .0009, min: 0, max: 1 }],
+    base: { t: 0, tr: 0, nm: 0, nb: 0, pick: 0 }, beats: [{}, { t: 1, tr: 1, duration: 9000 }, { nm: 1 }, { nb: 1 }],
+    controls: [{ key: "t", drag: "x", per: .0009, min: 0, max: 1, when: function (p, s) { return s > 0; } },
+      { key: "pick", share: "glass", area: [180, 90, 1740, 790], when: function (p, s) { return s === 0; }, at: function (x) { return x < 960 ? 0 : 1; } }],     // the box the room says is glass
     draw: function (g, p) {
-      var W = 700, y = 90, xs = [180, 1040], tr = clamp(p.tr * 30);
+      var W = 700, y = 90, xs = [180, 1040], tr = clamp(p.tr * 30), pick = Talk.shared.glass;
+      if (pick != null) { g.font = '400 44px "Fira Sans"'; g.textAlign = "center"; g.textBaseline = "alphabetic"; Live.strike(g, "glass?", xs[pick] + W / 2, 62, pick ? 0 : p.nm, INK); }
       [0, 1].forEach(function (b) {
         boxOf(g, b, xs[b], y, W, p.t, tr); var c = xs[b] + W / 2;
         txt(g, b ? "glass" : "liquid", c, 846, { al: "center", s: 48, a: p.nm }); txt(g, (b ? MD.cold : MD.warm).nn.toFixed(1) + " neighbours each", c, 918, { al: "center", c: COOL, a: p.nb });
@@ -554,8 +561,10 @@
   function visc(T) { return T > 834 ? -2.5602 + 4852.2 / (T - 192.462) : -3.012 + 5495.3 / (T - 148.1); }      // NIST SRM 717a, log10 Pa s
   var SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
   fig("thick", {
-    base: { T: 1500, q: 0 }, beats: [{}, { T: 545, duration: 5200 }, { q: 1 }],
-    controls: [{ key: "T", input: $("t-slider"), min: 540, max: 1555 }],
+    base: { T: 1500, on: 0, q: 0 }, beats: [{}, { T: 545, on: 1, duration: 5200 }, { q: 1 }],
+    controls: [{ key: "T", input: $("t-slider"), min: 540, max: 1555 },
+      { sketch: "cooling", area: [330, 120, 1390, 850], when: function (p, s) { return s === 0; } },                 // the room's line, before NIST's
+      { key: "T", min: 540, max: 1555, area: [330, 120, 1390, 850], when: function (p, s) { return s > 0; }, at: function (x) { return 1560 - (x - 330) / 1060 * 1030; } }],
     draw: function (g, p) {
       var x = function (T) { return 330 + (1560 - T) / 1030 * 1060; }, y = function (v) { return 850 - (v - .5) / 11 * 720; };
       line(g, 330, 120, 330, 850, RULE, 2); line(g, 330, 850, 1390, 850, RULE, 2);
@@ -563,7 +572,8 @@
       [1500, 1200, 900, 600].forEach(function (T) { txt(g, T + " °C", x(T), 886, { al: "center", c: MUTED, s: 28 }); });
       [["honey", 1], ["pitch", Math.log10(2.3e8)]].forEach(function (q) { line(g, 330, y(q[1]), 1390, y(q[1]), RULE, 2, 1, [8, 10]); txt(g, q[0], 1410, y(q[1]), { c: MUTED, s: 32 }); });
       var a = [], b = [], T; for (T = 1555; T >= 540; T -= 5) (T >= p.T ? a : b).push([x(T), y(visc(T))]); a.push([x(p.T), y(visc(p.T))]); b.unshift([x(p.T), y(visc(p.T))]);
-      path(g, b, COOL, 4, .18); path(g, a, COOL, 6);
+      Live.sketch(g, Talk.shared.cooling, INK, 6, mix(1, .45, p.on));
+      path(g, b, COOL, 4, .18 * smooth(p.on * 6 - 5)); path(g, a, COOL, 6);      // the rest of the curve only once it has been shown
       var v = visc(p.T); dot(g, x(p.T), y(v), 15, INK); var n = Math.round(v), s = String(n).split("").map(function (d) { return SUP[+d]; }).join("");
       txt(g, "10" + s, 620, 270, { s: 130, al: "center" }); txt(g, "Pa·s", 760, 292, { s: 44, c: MUTED });
       txt(g, "why?", 1560, 470, { s: 96, c: WARM, a: p.q });

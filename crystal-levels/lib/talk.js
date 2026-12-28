@@ -11,7 +11,7 @@
  *   Right / Space / PageDown / Enter / L   advance    Left / PageUp / Backspace / K   reverse
  *   R  replay the current step         N  presenter window      Shift+N  notes overlay
  *   Home / End  first / last state     B  drawing board (W: white/black)     .  blank screen
- *   F  fullscreen
+ *   F  fullscreen     S  slow motion     P  freeze mid-move / carry on
  *   C  bright-room mode (more contrast for a washed-out projector; also ?bright)
  *   T  contents (slides grouped by data-module; Enter or click jumps, Esc closes)
  *
@@ -37,6 +37,7 @@
   var clips = [];            // {slide, el, inst, from}
   var sweeps = new Set();    // active slider demonstrations
   var listeners = [];
+  Talk.still = params.has("still");                // idle loops at rest (screenshots, checks)
   var peers = [];            // other talk windows (presenter <-> audience)
   var startedAt = null;
   var spent = [], enteredAt = null, furthest = 0;   // seconds banked per slide; when the current visit began
@@ -46,6 +47,39 @@
 
   // Talk.define("slide-id", { steps, enter(ctx), update(ctx), leave(ctx), isSettled() })
   // ctx = { slide, step, prev, dir: "forward"|"back"|"jump"|"replay", reduced, entering }
+  // One clock drives every parameter move, so the presenter can slow it (S) or
+  // stop it at the instant that matters (P). 1 = real time, .25 = slow, 0 = frozen.
+  var speed = 1, slow = false, clockV = 0, clockR = performance.now();
+  Talk.now = function () { var r = performance.now(); clockV += (r - clockR) * speed; clockR = r; return clockV; };
+  Talk.speed = function (v, quiet) {
+    if (v == null) return speed;
+    Talk.now(); speed = v; if (v > 0) slow = v < 1;
+    document.body.classList.toggle("slow", slow); document.body.classList.toggle("frozen", v === 0);
+    pace();
+    if (!quiet) post({ talk: "speed", v: v });
+    return speed;
+  };
+  // CSS moves and Manim sections follow the same clock.
+  function pace() {
+    if (document.getAnimations) document.getAnimations().forEach(function (a) {
+      if (speed === 0) { if (a.playState === "running") { a.pause(); a._froze = true; } }
+      else { a.playbackRate = speed; if (a._froze) { a._froze = false; a.play(); } }
+    });
+    clips.forEach(function (c) {
+      var v = c.inst.playing >= 0 && c.inst.videos[c.inst.playing];
+      if (!v) return;
+      if (speed === 0) v.pause(); else { v.playbackRate = speed; if (v.paused) v.play().catch(function () {}); }
+    });
+  }
+  // Small values that belong to the whole talk, not to one slide (the room's
+  // guess, a vote). Both windows keep them; nothing is stored after a reload.
+  Talk.shared = {};
+  Talk.share = function (key, value, quiet) {
+    Talk.shared[key] = value;
+    if (!quiet) post({ talk: "share", key: key, value: value });
+    listeners.forEach(function (fn) { fn({ slide: Talk.cur, step: Talk.step, how: "share", key: key }); });
+  };
+
   Talk.define = function (id, hook) { Talk.hooks[id] = hook; };
   Talk.on = function (fn) { listeners.push(fn); };
 
@@ -125,7 +159,7 @@
     var set = function (v) { input.value = v; input.dispatchEvent(new Event("input", { bubbles: true })); };
     if (Talk.reducedMotion) { set(to); return { cancel: function () {} }; }
     var seg1 = pauseAt == null ? 1 : Math.abs(pauseAt - from) / (Math.abs(pauseAt - from) + Math.abs(to - pauseAt) || 1);
-    var t0 = performance.now(), raf = 0, done = false;
+    var t0 = Talk.now(), raf = 0, done = false;
     var ease = function (u) { return u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; };
     var sw = {
       cancel: function (finish) {
@@ -137,8 +171,8 @@
     var takeover = function () { sw.cancel(false); };
     input.addEventListener("pointerdown", takeover); input.addEventListener("keydown", takeover);
     sweeps.add(sw);
-    (function frame(now) {
-      var t = now - t0, a1 = dur * seg1, v;
+    (function frame() {
+      var t = Talk.now() - t0, a1 = dur * seg1, v;
       if (pauseAt == null) v = from + (to - from) * ease(Math.min(1, t / dur));
       else if (t < a1) v = from + (pauseAt - from) * ease(t / a1);
       else if (t < a1 + hold) v = pauseAt;
@@ -146,7 +180,7 @@
       set(v);
       if (t >= dur + hold * (pauseAt == null ? 0 : 1)) { sw.cancel(false); set(to); return; }
       raf = requestAnimationFrame(frame);
-    })(t0);
+    })();
     return sw;
   };
 
@@ -159,80 +193,164 @@
   // demo: { key, seq: [..], duration } to sweep one parameter through a sequence
   // once after its move (navigation finishes it); it ends on the beat's value.
   // controls: [{ key, input }] binds range inputs both ways.
-  // A beat may set its own duration (ms) for its move; spec.duration is the default.
+  // Beat options (none of them is a parameter):
+  //   duration: ms for this move (spec.duration is the default)
+  //   ease: "linear" for physical time, or a function of 0..1; the default eases in and out
+  //   from: { .. }  rewind to these values first, then play the move from them
+  //   idle: function (t, p) { return { key: value } }  keep the settled picture
+  //         alive while the presenter talks. t is seconds, starting at 0, where it
+  //         must return the settled values (use sin, not cos). A touch or the next
+  //         advance stops it, and the move carries on from what is on screen.
+  // draw(p, info): info.moving, info.u (0..1 through the move), info.label (alpha
+  // for text that would blur if it moved: out during a move, back at the end),
+  // info.prev (the previous step's settled parameters, for a ghost), info.idle (s).
+  // controls, besides { key, input }:
+  //   { key, drag: "x"|"y", per }  relative drag      { key, wheel: true, per }
+  //   { key, at: function (x, y, p) { return value } }  grab: the value under the pointer, in stage px
+  //   { key, pour: true, max }     a click adds one, holding adds faster and faster (after max it starts over)
+  //   { sketch: "name" }           the presenter draws a line on the figure (the room's guess). It goes
+  //                                to Talk.shared.name as [[x, y], ..] in stage px; Live.sketch draws it.
+  //                                A new line replaces the old one and a click wipes it.
+  // A control may carry share: "name" to keep its value for later slides (Talk.shared),
+  // when: function (p, step) to be live on some steps only, and area: [x0, y0, x1, y1]
+  // in stage px, so that two pictures on one canvas can each have their own.
+  // Manual changes show in both windows (audience and presenter).
   Talk.beats = function (id, spec) {
     var beats = spec.beats && spec.beats.length ? spec.beats : [{}];
-    var dur = spec.duration || 900, shown = null, step = 0, raf = 0, running = false;
-    var controls = spec.controls || [];
-    var ease = function (u) { return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
-    var meta = { demo: 1, cue: 1, duration: 1 };
+    var dur = spec.duration || 900, shown = null, step = 0, raf = 0, running = false, idling = 0, mv = null, dirty = null;
+    var controls = spec.controls || [], grabs = [];
+    var cubic = function (u) { return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+    var easing = function (e) { return typeof e === "function" ? e : e === "linear" ? function (u) { return u; } : cubic; };
+    var meta = { demo: 1, cue: 1, duration: 1, ease: 1, from: 1, idle: 1 };
     function target(k) {
-      var p = {}, b = spec.base || {}, key;
+      var p = {}, b = (typeof spec.base === "function" ? spec.base() : spec.base) || {}, key;
       for (key in b) p[key] = b[key];
       for (var i = 0; i <= Math.min(k, beats.length - 1); i++) for (key in beats[i]) if (!meta[key]) p[key] = beats[i][key];
       return p;
     }
+    function merge(a, b) { var p = {}, k; for (k in a) p[k] = a[k]; for (k in b || {}) p[k] = b[k]; return p; }
     function render(p) {
       shown = p;
       controls.forEach(function (c) { if (c.input && p[c.key] != null && document.activeElement !== c.input) c.input.value = p[c.key]; });
-      spec.draw(p, { step: step, slide: document.getElementById(id), beat: beats[Math.min(step, beats.length - 1)] });
+      var u = mv == null ? 1 : mv;
+      spec.draw(p, {
+        step: step, slide: document.getElementById(id), beat: beats[Math.min(step, beats.length - 1)],
+        moving: mv != null, u: u, label: mv == null ? 1 : Math.max(0, 1 - u / .12, (u - .85) / .15), prev: target(Math.max(0, step - 1)), idle: idling
+      });
     }
-    function stop() { cancelAnimationFrame(raf); running = false; }
-    function tween(to, done, ms) {
-      var from = shown || to, t0 = performance.now(), key, mid = {}, dur1 = ms || dur;
+    function stop() { cancelAnimationFrame(raf); running = false; idling = 0; mv = null; }
+    function tween(to, done, ms, ease) {
+      var from = shown || to, t0 = Talk.now(), key, mid = {}, dur1 = ms || dur;
       for (key in to) mid[key] = (typeof to[key] === "number" && typeof from[key] === "number") ? from[key] : to[key];
       running = true;
-      (function frame(now) {
-        var u = Math.max(0, Math.min(1, (now - t0) / dur1)), e = ease(u), p = {};
+      (function frame() {
+        var u = Math.max(0, Math.min(1, (Talk.now() - t0) / dur1)), e = easing(ease)(u), p = {};
         for (key in to) p[key] = (typeof to[key] === "number" && typeof mid[key] === "number") ? mid[key] + (to[key] - mid[key]) * e : to[key];
-        render(p);
-        if (u < 1) raf = requestAnimationFrame(frame); else { running = false; if (done) done(); }
-      })(t0);
+        if (u < 1) { mv = u; render(p); raf = requestAnimationFrame(frame); }
+        else if (done) { mv = 1; render(p); done(); }
+        else { mv = null; running = false; render(p); idle(); }
+      })();
     }
     function demo(d, settledP) {
-      var seq = d.seq, n = seq.length, t0 = performance.now(), dd = d.duration || 3000, live = true;
-      var sw = { owner: id, cancel: function (finish) { if (!live) return; live = false; cancelAnimationFrame(raf); sweeps.delete(sw); running = false; if (finish) render(settledP); } };
+      var seq = d.seq, n = seq.length, t0 = Talk.now(), dd = d.duration || 3000, live = true;
+      var sw = { owner: id, cancel: function (finish) { if (!live) return; live = false; cancelAnimationFrame(raf); sweeps.delete(sw); running = false; mv = null; if (finish) render(settledP); } };
       sweeps.add(sw); running = true;
-      controls.forEach(function (c) { if (c.key === d.key && c.input) c.input.addEventListener("pointerdown", function once() { c.input.removeEventListener("pointerdown", once); if (live) { live = false; cancelAnimationFrame(raf); sweeps.delete(sw); running = false; } }); });
-      (function frame(now) {
+      controls.forEach(function (c) { if (c.key === d.key && c.input) c.input.addEventListener("pointerdown", function once() { c.input.removeEventListener("pointerdown", once); sw.cancel(false); }); });
+      (function frame() {
         if (!live) return;
-        var u = Math.max(0, Math.min(1, (now - t0) / dd)), x = u * (n - 1), i = Math.min(n - 2, Math.floor(x)), f = ease(x - i), p = {};
-        for (var key in shown) p[key] = shown[key];
+        var u = Math.max(0, Math.min(1, (Talk.now() - t0) / dd)), x = u * (n - 1), i = Math.min(n - 2, Math.floor(x)), f = easing(d.ease)(x - i), p = merge(shown);
         p[d.key] = seq[i] + (seq[i + 1] - seq[i]) * f;
         if (d.round) p[d.key] = Math.round(p[d.key]);
-        render(p);
-        if (u < 1) raf = requestAnimationFrame(frame); else sw.cancel(true);
-      })(t0);
+        mv = u; render(p);
+        if (u < 1) raf = requestAnimationFrame(frame); else { sw.cancel(true); idle(); }
+      })();
+    }
+    // The settled picture kept alive. It never counts as "moving": the step is
+    // settled, the presenter can advance, and reduced motion and ?still show it at rest.
+    function idle() {
+      var fn = beats[Math.min(step, beats.length - 1)].idle;
+      if (!fn || Talk.reducedMotion || Talk.still) return;
+      var t0 = Talk.now(), rest = shown;
+      (function frame() {
+        idling = Math.max(1e-6, (Talk.now() - t0) / 1000);
+        render(merge(rest, fn(idling, rest)));
+        raf = requestAnimationFrame(frame);
+      })();
     }
     function move(ctx) {
       stop(); step = ctx.step;
       var to = target(step), beat = beats[Math.min(step, beats.length - 1)];
       var animate = (ctx.dir === "forward" || ctx.dir === "replay") && !ctx.entering && !ctx.reduced;
-      if (ctx.dir === "replay") shown = target(Math.max(0, step - 1));
-      if (!animate) { render(to); return; }
-      tween(to, beat.demo ? function () { demo(beat.demo, to); } : null, beat.duration);
+      if (ctx.dir === "replay" && !beat.from) shown = target(Math.max(0, step - 1));
+      if (!animate) { render(to); idle(); return; }
+      var play = function () { tween(to, beat.demo ? function () { demo(beat.demo, to); } : null, beat.duration, beat.ease); };
+      if (beat.from) tween(merge(to, beat.from), play, 420); else play();
     }
     function takeOver() { stop(); sweeps.forEach(function (sw) { if (sw.owner === id) sw.cancel(); }); }
-    function setParam(key, v, c) {
-      if (!shown || Talk.slides[Talk.cur].id !== id) return;
+    function mine() { return shown && Talk.slides[Talk.cur].id === id; }
+    function setParam(key, v, c, quiet) {
+      if (!mine()) return;
       if (c && c.min != null) v = Math.max(c.min, v);
       if (c && c.max != null) v = Math.min(c.max, v);
-      var p = {}; for (var k in shown) p[k] = shown[k];
-      p[key] = v; render(p);
+      var d = {}; d[key] = v; render(merge(shown, d));
+      if (c && c.share) Talk.share(c.share, v);
+      if (!quiet) tell();
+    }
+    function tell() {                              // one message a frame is plenty
+      if (dirty) return;
+      dirty = requestAnimationFrame(function () { dirty = null; if (mine()) post({ talk: "param", id: id, st: step, p: shown }); });
     }
     controls.forEach(function (c) {
-      if (c.input) c.input.addEventListener("input", function () { setParam(c.key, +c.input.value, c); });
-      if (!c.drag && !c.wheel) return;
+      if (c.input) c.input.addEventListener("input", function (e) { if (e.isTrusted) takeOver(); setParam(c.key, +c.input.value, c, true); });
+      if (!c.drag && !c.wheel && !c.at && !c.pour && !c.sketch) return;
       // Direct manipulation: drag (or scroll) on the picture itself. Manual
       // changes are temporary: the next advance animates on from here, and
       // reverse, jumps and reloads land on the step's settled picture.
       var target = c.el || document.querySelector("#" + id + " canvas") || document.getElementById(id);
-      target.style.touchAction = "none"; target.style.cursor = "grab";
-      var last = null;
+      var spot = function (e) { var r = stage.getBoundingClientRect(), k = 1920 / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; };
+      var inside = function (e) { var a = c.area, q = a && spot(e); return !a || (q[0] >= a[0] && q[0] <= a[2] && q[1] >= a[1] && q[1] <= a[3]); };
+      var on = function (e) { return mine() && inside(e) && (!c.when || c.when(shown, step)); };
+      var report = { area: c.area || [0, 0, 1920, 1080], sketch: c.sketch || "", wheel: !!(c.wheel && !c.drag && !c.at && !c.pour), uses: 0 };   // for check_talk.py
+      grabs.push(report);
+      target.addEventListener("pointerdown", function (e) { if (!report.wheel && on(e)) report.uses++; });
+      var hand = c.sketch ? "crosshair" : c.pour ? "pointer" : "grab";
+      target.style.touchAction = "none"; target.style.cursor = c.area ? "" : hand;
+      var last = null, pouring = 0;
+      if (c.area) target.addEventListener("pointermove", function (e) {   // the cursor says which part can be handled now
+        if (!e.buttons && (on(e) || target._over === c)) { target._over = on(e) ? c : null; target.style.cursor = target._over ? hand : ""; }
+      });
+      if (c.sketch) {
+        var line = null, due = 0;
+        var send = function () { if (!due) due = requestAnimationFrame(function () { due = 0; Talk.share(c.sketch, (line || Talk.shared[c.sketch] || []).slice()); }); };
+        target.addEventListener("pointerdown", function (e) {
+          if (!on(e)) return;
+          takeOver(); tell(); target.setPointerCapture(e.pointerId); line = [spot(e)]; send();
+        });
+        target.addEventListener("pointermove", function (e) {
+          if (!line) return;
+          var q = spot(e), z = line[line.length - 1], a = c.area || [0, 0, 1920, 1080];
+          q = [Math.round(Math.max(a[0], Math.min(a[2], q[0]))), Math.round(Math.max(a[1], Math.min(a[3], q[1])))];
+          if (Math.hypot(q[0] - z[0], q[1] - z[1]) >= 5) { line.push(q); send(); }
+        });
+        var lift = function () {
+          if (!line) return;
+          cancelAnimationFrame(due); due = 0;
+          var done = line.length > 2 ? line : []; line = null; Talk.share(c.sketch, done);
+        };
+        ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (n) { target.addEventListener(n, lift); });
+      }
+      if (c.at) {
+        target.addEventListener("pointerdown", function (e) {
+          if (!on(e)) return;
+          takeOver(); last = 1; target.setPointerCapture(e.pointerId); target.style.cursor = "grabbing";
+          var q = spot(e); setParam(c.key, c.at(q[0], q[1], shown), c);
+        });
+        target.addEventListener("pointermove", function (e) { if (last) { var q = spot(e); setParam(c.key, c.at(q[0], q[1], shown), c); } });
+      }
       if (c.drag) {
         target.addEventListener("pointerdown", function (e) {
-          if (!shown || Talk.slides[Talk.cur].id !== id) return;
-          takeOver(); last = [e.clientX, e.clientY]; target.setPointerCapture(e.pointerId); target.style.cursor = "grabbing";
+          if (!on(e)) return;
+          takeOver(); tell(); last = [e.clientX, e.clientY]; target.setPointerCapture(e.pointerId); target.style.cursor = "grabbing";
         });
         target.addEventListener("pointermove", function (e) {
           if (!last) return;
@@ -241,16 +359,32 @@
           last = [e.clientX, e.clientY];
           setParam(c.key, shown[c.key] + d * (c.per || 0.01), c);
         });
-        var end = function () { last = null; target.style.cursor = "grab"; };
-        target.addEventListener("pointerup", end); target.addEventListener("pointercancel", end);
       }
+      if (c.pour) target.addEventListener("pointerdown", function (e) {
+        if (!on(e)) return;
+        takeOver(); target.setPointerCapture(e.pointerId);
+        var t0 = performance.now(), n0 = Math.floor(shown[c.key]) + 1;
+        if (n0 > c.max) n0 = 1;                          // all in: start over
+        setParam(c.key, n0, c);
+        (function more() {
+          var t = Math.max(0, (performance.now() - t0) / 1000 - .35);       // a click stays one
+          if (t > 0) setParam(c.key, Math.floor(n0 + 5 * t + 18 * t * t * t), c);
+          pouring = requestAnimationFrame(more);
+        })();
+      });
+      var end = function () { last = null; cancelAnimationFrame(pouring); target.style.cursor = c.area ? "" : hand; };
+      target.addEventListener("pointerup", end); target.addEventListener("pointercancel", end); target.addEventListener("lostpointercapture", end);
       if (c.wheel) target.addEventListener("wheel", function (e) {
-        if (!shown || Talk.slides[Talk.cur].id !== id) return;
+        if (!on(e)) return;
         e.preventDefault(); takeOver(); setParam(c.key, shown[c.key] * Math.exp(-e.deltaY * (c.per || 0.001)), c);
       }, { passive: false });
     });
+    Talk.on(function (ev) { if (ev.how === "share" && mine() && !running) render(shown); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (shown) render(shown); });
     Talk.define(id, { steps: beats.length - 1, enter: move, update: move, leave: stop,
+      idles: beats.map(function (b, i) { return b.idle ? i : -1; }).filter(function (i) { return i >= 0; }),
+      grabs: grabs,
+      param: function (p) { takeOver(); render(merge(shown, p)); },
       isSettled: function () { return !running; } });
     return { redraw: function () { if (shown) render(shown); }, params: function () { return shown; }, target: target };
   };
@@ -301,7 +435,8 @@
     var macros = {
       "\\warm": "\\htmlClass{term-warm}{#1}", "\\cool": "\\htmlClass{term-cool}{#1}",
       "\\green": "\\htmlClass{term-green}{#1}", "\\rose": "\\htmlClass{term-rose}{#1}",
-      "\\violet": "\\htmlClass{term-violet}{#1}", "\\muted": "\\htmlClass{term-muted}{#1}"
+      "\\violet": "\\htmlClass{term-violet}{#1}", "\\muted": "\\htmlClass{term-muted}{#1}",
+      "\\live": "\\htmlClass{live live-#1}{#2}"
     };
     root.querySelectorAll("[data-tex]").forEach(function (el) {
       try {
@@ -454,6 +589,7 @@
       else if (si !== Talk.cur) { spent[Talk.cur] = (spent[Talk.cur] || 0) + (now - enteredAt) / 1000; enteredAt = now; }
       furthest = Math.max(furthest, si);
     }
+    if (speed === 0) Talk.speed(slow ? .25 : 1, opt.remote);  // advancing thaws a frozen move
     sweeps.forEach(function (sw) { sw.cancel(true); });   // navigation finishes demonstrations
     var prevSlide = Talk.cur, prevStep = Talk.step, entering = opt.initial || si !== prevSlide;
     var reduced = Talk.reducedMotion;
@@ -491,6 +627,7 @@
       else if (hook.update) hook.update(ctx);
     }
     sync();
+    if (speed !== 1) requestAnimationFrame(pace);
     if (!opt.remote && !opt.initial) post({ talk: "go", si: si, st: st, how: how });
     listeners.forEach(function (fn) { fn({ slide: si, step: st, how: how }); });
   }
@@ -539,6 +676,8 @@
     else if (k === "Home") { e.preventDefault(); go(0, 0, "jump"); }
     else if (k === "End") { e.preventDefault(); var l = Talk.slides.length - 1; go(l, stepsOf(l), "jump"); }
     else if (k === "r" || k === "R") Talk.replay();
+    else if (k === "s" || k === "S") { if (!e.repeat) Talk.speed(slow ? 1 : .25); }
+    else if (k === "p" || k === "P") { if (!e.repeat) Talk.speed(speed === 0 ? (slow ? .25 : 1) : 0); }
     else if (k === "n" || k === "N") { if (e.shiftKey) toggleOverlay(); else openPresenter(); }
     else if (k === "b" || k === "B") { e.preventDefault(); if (!e.repeat) setBoard(true, boardWhite, true); }
     else if (k === ".") { blank.classList.toggle("on"); post({ talk: "blank", on: blank.classList.contains("on") }); }
@@ -553,6 +692,13 @@
   document.addEventListener("pointerup", function (e) {
     var t = e.target;
     if (t && t.tagName === "INPUT" && t.type === "range") setTimeout(function () { t.blur(); }, 0);
+  });
+
+  // A slider moved by hand moves in the other window too.
+  document.addEventListener("input", function (e) {
+    var t = e.target;
+    if (!e.isTrusted || !stage || !t || t.tagName !== "INPUT" || !stage.contains(t)) return;
+    post({ talk: "input", i: Array.prototype.indexOf.call(stage.querySelectorAll("input"), t), value: t.value });
   });
 
   /* ------------------------------------------------ presenter / overlay */
@@ -601,6 +747,8 @@
     if (m.talk === "hello") {
       post({ talk: "go", si: Talk.cur, st: Talk.step, how: "jump" });
       if (boardOn || strokes.length) post({ talk: "board", on: boardOn, white: boardWhite, strokes: strokes });
+      Object.keys(Talk.shared).forEach(function (k) { post({ talk: "share", key: k, value: Talk.shared[k] }); });
+      if (slow || speed === 0) post({ talk: "speed", v: speed });
     }
     else if (m.talk === "go") go(m.si, m.st, m.how === "replay" || m.how === "forward" || m.how === "back" ? m.how : "jump", { remote: true });
     else if (m.talk === "blank") blank.classList.toggle("on", !!m.on);
@@ -610,6 +758,16 @@
     }
     else if (m.talk === "ink") inkPoint(m.p, m.starts, true);
     else if (m.talk === "bright") setBright(!!m.on, false);
+    else if (m.talk === "speed") Talk.speed(m.v, true);
+    else if (m.talk === "share") Talk.share(m.key, m.value, true);
+    else if (m.talk === "param") {                      // the other window grabbed the figure
+      var h = Talk.hooks[m.id];
+      if (h && h.param && Talk.slides[Talk.cur].id === m.id && Talk.step === m.st) h.param(m.p);   // a late one must not stop the next move
+    }
+    else if (m.talk === "input") {                      // ... or moved a slider
+      var box = stage.querySelectorAll("input")[m.i];
+      if (box) { box.value = m.value; box.dispatchEvent(new Event("input", { bubbles: true })); }
+    }
   }
   // Bright-room mode: a washed-out projector lifts the black level and greys out
   // muted labels, rules and dimmed items. Raise their contrast for the whole stage.
@@ -729,7 +887,7 @@
     var now = panel.querySelector(".note.now"), head = panel.querySelector(".head").offsetHeight;
     if (now && now.offsetTop + now.offsetHeight > panel.scrollTop + panel.clientHeight)   // keep the current note in view,
       panel.scrollTop = Math.min(now.offsetTop + now.offsetHeight - panel.clientHeight + 24, now.offsetTop - head - 8);  // its start first
-    panel.querySelector(".keys").textContent = "Right/Space/L advance, Left/K reverse, R replay, B board (W white), . blank, C bright room, T contents, Home/End. " +
+    panel.querySelector(".keys").textContent = "Right/Space/L advance, Left/K reverse, R replay, S slow motion, P freeze, B board (W white), . blank, C bright room, T contents, Home/End. " +
       (inPage ? "Press N to hide these notes." : "This window drives the audience view.");
   }
 
