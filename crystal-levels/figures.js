@@ -102,14 +102,15 @@
     var pts = []; for (var x = x0; x <= x1; x += 3) pts.push([x, eY(V((x - cx) / sx, cs, w))]); path(g, pts, "#7d7d7d", 4, a);
   }
   fig("atom", {
-    base: { w: W0, ph: 0 },
-    beats: [{}, { ph: 1, duration: 1800 }, { demo: { key: "w", seq: [W0, 1.1, W0], duration: 4200 } }],
+    base: { w: W0, ph: 0, wl: 0 },
+    beats: [{}, { ph: 1, duration: 1800 }, {}, { wl: 1, demo: { key: "w", seq: [W0, 1.1, W0], duration: 4200 } }],
     controls: [{ key: "w", drag: "x", per: .0016, min: 1, max: 1.9 }],
     draw: function (g, p) {
       var lam = (-1 + Math.sqrt(1 + 4 * U * p.w * p.w / K)) / 2, E = [0, 1].map(function (n) { return -K / p.w / p.w * Math.pow(lam - n, 2); });
       if (lam < 1) E[1] = 0;
       line(g, 190, eY(0), 1050, eY(0), RULE, 2, 1, [8, 8]); txt(g, "free", 1040, eY(0) - 24, { c: MUTED, s: 28, al: "right" });
       well(g, [0], p.w, X0, SX, 190, 1050);
+      var vw = eY(V(p.w, [0], p.w)); line(g, X0, vw, X0 + p.w * SX, vw, WARM, 4, p.wl); txt(g, "w", X0 + p.w * SX / 2, vw - 26, { c: WARM, al: "center", a: p.wl });
       var hw = [150, 235];
       E.forEach(function (e, n) {
         line(g, X0 - hw[n], eY(e), X0 + hw[n], eY(e), COOL, 5);
@@ -120,7 +121,7 @@
       var u = smooth((p.ph - .58) / .42); dot(g, X0, mix(eY(E[0]), eY(E[1]), u), 13, INK);
       if (p.ph > 0 && p.ph < 1) { var pts = [], cx = mix(180, X0 - 30, smooth(p.ph * 1.7)); for (var s = -80; s <= 80; s += 2) pts.push([cx + s, eY(E[0]) - 30 + 15 * Math.sin(s / 7) * Math.exp(-s * s / 1600)]); path(g, pts, WARM, 4, 1 - smooth((p.ph - .52) * 8)); }
       // the light that gets through: 3 to 8 eV
-      var xa = 1240, xb = 1800, ys = 640, gap = E[1] - E[0], xe = function (e) { return xa + (e - 3) / 5 * (xb - xa); };
+      var xa = 1180, xb = 1800, ys = 800, gap = E[1] - E[0], xe = function (e) { return xa + (e - 3) / 5 * (xb - xa); };
       var gr = g.createLinearGradient(xa, 0, xb, 0); gr.addColorStop(0, "#5b5570"); gr.addColorStop(1, "#8d86ad"); g.fillStyle = gr; g.fillRect(xa, ys, xb - xa, 110);
       if (p.ph > 0) { g.save(); g.globalAlpha = smooth(p.ph * 4 - 3); g.fillStyle = "#0b0b0b"; g.fillRect(xe(gap) - 5, ys, 10, 110); g.restore(); txt(g, gap.toFixed(1) + " eV", xe(gap), ys - 28, { c: WARM, al: "center", a: smooth(p.ph * 4 - 3) }); }
       txt(g, "photon energy →", xa, ys + 142, { c: MUTED, s: 28 });
@@ -168,6 +169,27 @@
     }
   });
 
+  /* -------------------------------------- 3b. the same fork, as a 2 x 2 matrix */
+  function at(a, n) { var i = clamp((a - A0) / (A1 - A0) * 75, 0, 75), j = Math.min(74, Math.floor(i)); return mix(curve[j][n], curve[j + 1][n], i - j); }
+  fig("pair", {
+    base: { a: 5, al: 0, be: 0, num: 0 },
+    beats: [{}, { al: 1 }, { be: 1 }, { num: 1, demo: { key: "a", seq: [5, 9, 5], duration: 4200 } }],
+    controls: [{ key: "a", drag: "x", per: .008, min: 4.5, max: 12 }],
+    draw: function (g, p) {
+      var x0 = 1130, x1 = 1760, x = function (a) { return x0 + (a - 4) / 8 * (x1 - x0); }, y = function (e) { return 480 - (e + 1.8) * 400; };
+      line(g, x0, 130, x0, 860, RULE, 2); line(g, x0, 860, x1, 860, RULE, 2); txt(g, "energy", x0 - 14, 104, { c: MUTED, s: 28 }); txt(g, "distance between the atoms →", x1, 900, { c: MUTED, s: 28, al: "right" });
+      var mean = function (q) { return (q[3] + q[4]) / 2; };
+      path(g, curve.map(function (q) { return [x(q[0]), y(mean(q))]; }), MUTED, 3, .9 * p.al, [10, 9]); txt(g, "α", x1 + 16, y(-1.693), { s: 44, a: p.al });
+      [3, 4].forEach(function (n) { path(g, curve.map(function (q) { return [x(q[0]), y(q[n])]; }), n === 4 ? INK : COOL, 5); });
+      var hi = at(p.a, 4), lo = at(p.a, 3), m = (hi + lo) / 2, X = x(p.a), b = (hi - lo) / 2;
+      if (b > .06) { arrow(g, X, y(m), mix(y(m), y(hi) + 6, p.be), WARM, 5, p.be); arrow(g, X, y(m), mix(y(m), y(lo) - 6, p.be), WARM, 5, p.be); }
+      if (b > .14) [hi, lo].forEach(function (e) { txt(g, "β", X + 22, y((m + e) / 2), { c: WARM, s: 44, a: p.be * smooth((b - .14) / .1), halo: 1 }); });
+      dot(g, X, y(hi), 13, INK); dot(g, X, y(lo), 13, COOL);
+      txt(g, p.a.toFixed(1) + " Å", X, 822, { c: MUTED, s: 28, al: "center", halo: 1 });
+      txt(g, m.toFixed(2).replace("-", "−") + " ± " + b.toFixed(2) + " eV", x1, 180, { s: 44, al: "right", a: p.num });
+    }
+  });
+
   /* ------------------------------------------------------------ 4. bands */
   var NS = [1, 2, 3, 5, 10, 20], LV = NS.map(function (N) { return levels(N, 5); });
   function by(e) { return 120 - e * 104; }
@@ -175,7 +197,7 @@
   function block(g, x, w, e0, e1, a) { g.save(); g.globalAlpha *= a; var y = by(e1), h = by(e0) - y; g.fillStyle = COOL; g.globalAlpha *= .75; g.fillRect(x, y, w, h); g.restore(); }
   fig("bands", {
     base: { s0: 1, s1: 1, s2: 0, s3: 0, s4: 0, s5: 0, sol: 0 },
-    beats: [{}, { s2: 1, s3: 1 }, { s4: 1, s5: 1, duration: 1300 }, { sol: 1 }],
+    beats: [{}, { s2: 1, s3: 1, s4: 1, s5: 1, duration: 1800 }, { sol: 1 }],
     draw: function (g, p) {
       NS.forEach(function (N, i) {
         var s = p["s" + i], x = 190 + i * 215, w = 140; if (s <= .01) return;
@@ -190,20 +212,47 @@
     }
   });
 
+  /* -------------------------------- 4b. Bloch: the band is a cosine, and its test */
+  var FIT = D.fit;
+  function cosine(c, k, more) { var e = c[0]; for (var q = 1; q < c.length; q++) e += c[q] * Math.cos(q * k) * (q > 1 ? more : 1); return e; }
+  function lower(k) { return cosine(FIT.lo, k, 1); }
+  function upper(k, more) { var a = cosine(FIT.hi, k, 1), b = cosine(FIT.hi4, k, 1); return mix(a, b, more); }
+  function kAxis(g, x, y0, y1, a) {
+    line(g, x(0), y0, x(0), y1, RULE, 2, a); line(g, x(0), y1, x(1), y1, RULE, 2, a);
+    txt(g, "0", x(0), y1 + 36, { c: MUTED, s: 30, al: "center", a: a }); txt(g, "π", x(1), y1 + 36, { c: MUTED, s: 34, al: "center", a: a }); txt(g, "ka", x(.5), y1 + 36, { c: MUTED, s: 34, al: "center", a: a });
+  }
+  function curveK(g, f, x, to, c, w, a) { var q = []; for (var i = 0; i <= 80 * to; i++) q.push([x(i / 80), by(f(i / 80 * Math.PI))]); if (q.length > 1) path(g, q, c, w, a); }
+  fig("chain", {
+    base: { c: 0, d: 0, more: 0, wid: 0 },
+    beats: [{}, { c: 1, wid: 1, duration: 1500 }, { d: 1, wid: 0, duration: 1900 }, { more: 1, duration: 1300 }],
+    draw: function (g, p) {
+      var x = function (u) { return 1230 + u * 500; }, xc = 1040, up = function (k) { return upper(k, p.more); };
+      kAxis(g, x, 110, 900, smooth(p.c * 2)); txt(g, "20 atoms", xc + 60, 936, { c: MUTED, s: 28, al: "center" });
+      curveK(g, lower, x, p.c, WARM, 5); curveK(g, up, x, p.c, WARM, 5);
+      for (var b = 0; b < 2; b++) for (var j = 0; j < 20; j++) {
+        var e = L20[b * 20 + j], n = b ? 20 - j : j + 1, u = smooth(clamp(p.d * 1.6 - .6 * n / 20)), k = n / 21;
+        line(g, xc, by(e), xc + 120, by(e), COOL, 2.5, mix(1, .4, p.d)); if (p.d > .01) dot(g, mix(xc + 120, x(k), u), by(e), 8, COOL, smooth(p.d * 6));
+      }
+      var t = by(up(0)), m = by(up(Math.PI)), X = x(1) + 34, w = p.wid * smooth(p.c * 3 - 2);
+      arrow(g, X, (t + m) / 2, t, WARM, 4, w); arrow(g, X, (t + m) / 2, m, WARM, 4, w); txt(g, "4β", X + 22, (t + m) / 2, { c: WARM, s: 44, a: w });
+    }
+  });
+
   /* ------------------------------------------------- 5. line -> range of light */
   fig("light", {
-    base: { b: 0 }, beats: [{}, { b: 1, duration: 1600 }],
+    base: { b: 0, k: 0, f: 0 }, beats: [{}, { b: 1, duration: 1400 }, { k: 1, f: 1, duration: 3600 }],
+    controls: [{ key: "k", drag: "x", per: .0016, min: 0, max: 1 }],
     draw: function (g, p) {
-      var x = 230, w = 640, c = LV[0], b = smooth(p.b), lo = edges.lo, hi = edges.hi;
-      var e = [mix(c[0], lo[0], b), mix(c[0], lo[1], b), mix(c[1], hi[0], b), mix(c[1], hi[1], b)];
-      block(g, x, w, e[0], e[1], b); block(g, x, w, e[2], e[3], b);
-      [e[0], e[1], e[2], e[3]].forEach(function (q) { line(g, x, by(q), x + w, by(q), COOL, 4); });
-      var M = 9; for (var i = 0; i < M; i++) { var f = i / (M - 1), ax = x + 70 + f * (w - 140), y1 = mix(e[1], e[0], f), y2 = mix(e[2], e[3], f); arrow(g, ax, by(y1), by(y2), WARM, 4, i === 4 ? 1 : b * .8); }
-      var xa = 1070, xb = 1800, ys = 450, xe = function (v) { return xa + (v - 2.5) / 6 * (xb - xa); };
+      var x = function (u) { return 260 + u * 620; }, b = smooth(p.b);
+      var E1 = function (k) { return mix(LV[0][0], lower(k), b); }, E2 = function (k) { return mix(LV[0][1], upper(k, 1), b); }, hf = function (u) { return E2(u * Math.PI) - E1(u * Math.PI); };
+      kAxis(g, x, 110, 900, b); curveK(g, E1, x, 1, COOL, 5); curveK(g, E2, x, 1, COOL, 5);
+      txt(g, "E", x(1) + 26, by(E1(Math.PI)), { c: COOL, s: 40 }); txt(g, "1", x(1) + 50, by(E1(Math.PI)) + 14, { c: COOL, s: 25 }); txt(g, "E", x(1) + 26, by(E2(Math.PI)), { c: COOL, s: 40 }); txt(g, "2", x(1) + 50, by(E2(Math.PI)) + 14, { c: COOL, s: 25 });
+      var k = p.k * Math.PI, X = x(mix(.5, p.k, b)), kk = mix(Math.PI / 2, k, b); arrow(g, X, by(E1(kk)), by(E2(kk)), WARM, 6); dot(g, X, by(E1(kk)), 12, INK);
+      var xa = 1070, xb = 1800, ys = 500, xe = function (v) { return xa + (v - 2.5) / 5.5 * (xb - xa); };
       var gr = g.createLinearGradient(xa, 0, xb, 0); gr.addColorStop(0, "#5b5570"); gr.addColorStop(1, "#8d86ad"); g.fillStyle = gr; g.fillRect(xa, ys, xb - xa, 130);
-      var g0 = e[2] - e[1], g1 = e[3] - e[0]; g.fillStyle = "#0b0b0b"; g.fillRect(xe(g0) - 5, ys, xe(g1) - xe(g0) + 10, 130);
-      txt(g, g0.toFixed(1) + " eV", xe(g0), ys - 34, { c: WARM, al: "center" });
-      txt(g, "absorbed", (xe(g0) + xe(g1)) / 2, ys + 66, { al: "center", c: MUTED, a: smooth(b * 3 - 2) });
+      var now = hf(p.k), g0 = hf(p.f), g1 = hf(0); g.fillStyle = "#0b0b0b"; g.fillRect(xe(g0) - 5, ys, xe(g1) - xe(g0) + 10, 130); line(g, xe(now), ys, xe(now), ys + 130, WARM, 5, b * (p.f > 0 ? 1 : 0));
+      txt(g, now.toFixed(1) + " eV", xe(now), ys - 34, { c: WARM, al: "center" });
+      txt(g, "absorbed", (xe(g0) + xe(g1)) / 2, ys + 66, { al: "center", c: MUTED, a: smooth(p.f * 3 - 2) });
       txt(g, "photon energy →", xa, ys + 168, { c: MUTED, s: 28 });
     }
   });
@@ -276,6 +325,47 @@
     }
   });
 
+  /* ------------------------------------ 7b. the same matrix, for one d electron */
+  var rings = []; while (rings.length < 1500) { var rr = rnd(), q0 = rr * 14; if (rnd() < Math.pow(q0, 6) * Math.exp(-q0) / 115.7) rings.push([rr, rnd() * 2 * Math.PI, rnd()]); }
+  function top(g, cx, cy, m, a) {          // seen from above: |state|^2 = 1 + m cos 4phi, exact for cos t |+2> + sin t |-2>
+    if (a <= .01) return; var R = 118;
+    rings.forEach(function (q) { if (q[2] < (1 + m * Math.cos(4 * q[1])) / 2) dot(g, cx + R * q[0] * 1.15 * Math.cos(q[1]), cy - R * q[0] * 1.15 * Math.sin(q[1]), 3, COOL, a * .8); });
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (o) { var x = cx + o[0] * R, y = cy + o[1] * R; dot(g, x, y, 19, OXY, a); txt(g, "−", x, y, { c: "#241d45", s: 28, w: 600, al: "center", a: a }); });
+    dot(g, cx, cy, 8, RUBY, a);
+  }
+  function turn(g, cx, cy, s, a) {         // which way round the electron runs
+    if (a <= .01) return; var R = 80, t0 = -.62, t1 = -2.52, q = []; for (var i = 0; i <= 30; i++) { var t = mix(t0, t1, i / 30); q.push([cx + R * Math.cos(t), cy + R * Math.sin(t)]); } if (s < 0) q.reverse();
+    path(g, q, INK, 4, a); var e = q[30], f = q[27], an = Math.atan2(e[1] - f[1], e[0] - f[0]);
+    g.save(); g.globalAlpha *= a; g.fillStyle = INK; g.translate(e[0], e[1]); g.rotate(an); g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.fill(); g.restore();
+  }
+  fig("same", {
+    base: { m: 0, be: 0 }, beats: [{}, {}, { m: 1, be: 1, duration: 2200 }],
+    draw: function (g, p) {
+      var y = function (e) { return 545 - (e - 1) * 52; }, m = smooth(p.m), hi = y(1 + 5 * m), lo = y(1 - 5 * m), x0 = 1130, x1 = 1390, still = 1 - smooth(p.m * 3);
+      line(g, x0, y(1), x1 + 60, y(1), MUTED, 3, .8 * smooth(p.m * 3), [10, 9]);
+      line(g, x0, hi, x1, hi, m > .02 ? INK : COOL, 6); line(g, x0, lo + 14 * still, x1, lo + 14 * still, COOL, 6);
+      var X = x0 + 130; arrow(g, X, y(1), mix(y(1), hi + 8, clamp(p.be)), WARM, 5, smooth(m * 4 - 1)); arrow(g, X, y(1), mix(y(1), lo - 8, clamp(p.be)), WARM, 5, smooth(m * 4 - 1));
+      txt(g, "5 Dq", X + 22, (y(1) + hi) / 2, { c: WARM, a: smooth(p.m * 3 - 2) }); txt(g, "5 Dq", X + 22, (y(1) + lo) / 2, { c: WARM, a: smooth(p.m * 3 - 2) });
+      txt(g, "1 Dq", x0 - 20, y(1) + 7 * still, { al: "right" }); txt(g, "+6 Dq", x0 - 20, hi, { al: "right", a: smooth(p.m * 3 - 2) }); txt(g, "−4 Dq", x0 - 20, lo, { al: "right", c: COOL, a: smooth(p.m * 3 - 2) });
+      var ax = mix(1560, 1640, m), ay = mix(330, hi, m), bx = mix(1560, 1640, m), byy = mix(760, lo, m);
+      top(g, ax, ay, p.m, 1); top(g, bx, byy, -p.m, 1); turn(g, ax, ay, 1, still); turn(g, bx, byy, -1, still);
+      txt(g, "+2", ax + 160, ay, { a: still }); txt(g, "−2", bx + 160, byy, { a: still });
+    }
+  });
+
+  /* ------------------------------------- 8b. how big should the gap be? */
+  fig("size", {
+    base: { th: 0, sl: 0 }, beats: [{}, {}, { th: 1, duration: 1400 }, { sl: 1, duration: 1400 }],
+    draw: function (g, p) {
+      var x0 = 1130, x1 = 1760, L = Math.log, x = function (a) { return x0 + L(a / 1.75) / L(2.25 / 1.75) * (x1 - x0); }, y = function (e) { return 860 - L(e / .2) / L(5 / .2) * 690; };
+      line(g, x0, 170, x0, 860, RULE, 2); line(g, x0, 860, x1, 860, RULE, 2); txt(g, "10 Dq", x0 - 14, 132, { c: WARM }); txt(g, "distance to the oxygens →", x1, 945, { c: MUTED, s: 28, al: "right" });
+      [.5, 1, 2, 4].forEach(function (e) { txt(g, e + " eV", x0 - 18, y(e), { c: MUTED, s: 28, al: "right" }); }); [1.8, 2, 2.2].forEach(function (a) { txt(g, a.toFixed(1) + " Å", x(a), 896, { c: MUTED, s: 28, al: "center" }); });
+      var d = RG.d, m = RG.dq10 / 8065.54, t = D.point.ruby, run = function (e0, n, u) { var q = [], a, lo = 1.75, hi = mix(1.75, 2.25, u); for (a = lo; a <= hi + 1e-6; a += .01) q.push([x(a), y(e0 * Math.pow(a / d, -n))]); return q; };
+      if (p.sl > .02) path(g, run(m, 4.5, p.sl), RUBY, 4); if (p.th > .02) path(g, run(t, 5, p.th), OXY, 4);
+      dot(g, x(d), y(m), 15, RUBY); txt(g, "ruby " + m.toFixed(2) + " eV", x(d) + 26, y(m) - 32, { c: RUBY }); dot(g, x(d), y(t), 15, OXY, smooth(p.th * 2 - 1)); txt(g, "charges only " + t.toFixed(2) + " eV", x(d) + 26, y(t) - 32, { c: OXY, a: smooth(p.th * 2 - 1) });
+    }
+  });
+
   /* --------------------------------------------------------- 9. gap -> colour */
   var RG = D.ruby, EG = D.emerald, SIG = 3400 / 2.3548, OD = 11;
   function bands(dq) { return [dq, EG.t1 + (dq - EG.dq10) / (RG.dq10 - EG.dq10) * (RG.t1 - EG.t1)]; }
@@ -290,7 +380,7 @@
       g.fillStyle = "#1a1a1a"; g.beginPath(); g.moveTo(x0, y1 + 1); var pts = []; for (l = 380; l <= 750; l += 2) { pts.push([x(l), y(absorb(l, p.dq))]); g.lineTo(x(l), y(absorb(l, p.dq))); } g.lineTo(x1, y1 + 1); g.fill(); path(g, pts, INK, 3);
       txt(g, "absorbed", clamp(x(1e7 / p.dq), x0, x1 - 100), y1 - 120, { al: "center", c: MUTED });
       [400, 500, 600, 700].forEach(function (l) { txt(g, l + (l === 700 ? " nm" : ""), x(l), y1 + 32, { al: "center", c: MUTED, s: 28 }); });
-      txt(g, "10 Dq", x0, 866, { c: WARM, s: 36 }); txt(g, (p.dq / 8065.54).toFixed(2) + " eV", x1, 866, { c: WARM, s: 36, al: "right" });
+      txt(g, "10 Dq = " + (p.dq / 8065.54).toFixed(2) + " eV", x0, 866, { c: WARM, s: 36 }); txt(g, "λ = hc / 10 Dq = " + (1e7 / p.dq).toFixed(0) + " nm", x1, 866, { s: 36, al: "right" });
       dot(g, 1550, 745, 128, through(p.dq)); txt(g, "computed", 1550, 910, { al: "center", c: MUTED, s: 28 });
       var f = smooth((p.dq - EG.dq10) / (RG.dq10 - EG.dq10) * 1.6 - .5); $("gem-r").style.opacity = f; $("gem-g").style.opacity = 1 - f;
     }
@@ -298,7 +388,7 @@
 
   /* ------------------------------------------------------ 10. the whole lattice */
   fig("twist", {
-    base: { a: 0, b: 0, c: 0 }, beats: [{}, { a: 1 }, { b: 1, duration: 1600 }, { c: 1 }],
+    base: { a: 0, b: 0, c: 0 }, beats: [{}, {}, { a: 1 }, { b: 1, duration: 1600 }, { c: 1 }],
     draw: function (g, p) {
       [[RUBY, RG.d, 130, "ruby"], [GREEN, EG.d, 220, "emerald"]].forEach(function (q) {
         var x = 330, L = q[1] * 190; txt(g, q[3], x - 50, q[2], { c: q[0], al: "right" }); line(g, x, q[2], x + L, q[2], q[0], 5); dot(g, x, q[2], 15, q[0]); dot(g, x + L, q[2], 24, OXY); txt(g, q[1].toFixed(3) + " Å", x + L + 48, q[2], { c: q[0] });
@@ -363,5 +453,5 @@
     }
   });
 
-  Promise.all(["400", "600"].map(function (w) { return document.fonts.load(w + ' 34px "Fira Sans"'); })).then(function () { figs.forEach(function (f) { f.redraw(); }); });
+  Promise.all(["400", "600"].map(function (w) { return document.fonts.load(w + ' 34px "Fira Sans"', "aαβλπ"); })).then(function () { figs.forEach(function (f) { f.redraw(); }); });
 })();
