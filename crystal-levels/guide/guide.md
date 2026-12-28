@@ -80,7 +80,7 @@ two identical atoms, twelve ångströms apart. They don't know about each other.
 
 ![Bring in a neighbour, step 1](img/s03-1.jpg)
 
-push them together. _(let it run)_ The waves start to overlap, and one level becomes two. _(point at the right-hand plot, the fork)_ The top level splits first, because its wave sticks out furthest. The bottom one barely notices.
+push them together. _(let it run, or grab an atom and do it yourself)_ The waves start to overlap, and one level becomes two. _(point at the right-hand plot, the fork)_ The top level splits first, because its wave sticks out furthest. The bottom one barely notices.
 
 > **understand it:** outer electrons do the bonding and carry the colour; inner ones stay atomic. The splitting grows roughly exponentially as the tails overlap. At 5 Å the upper pair is at −2.41 and −1.18 eV, the lower pair at −6.98 and −6.77 eV.
 
@@ -212,7 +212,7 @@ so slide along k and the jump changes size. _(let it run)_ One line has become a
 
 → so overlap explains a lot. But it can't explain our ruby. Here's why.
 
-> **understand it:** diamond's gap is 5.5 eV and visible photons stop at about 3.3. In this toy crystal, 3.79 eV at ka = π up to 6.98 eV at k = 0; the lone atom's line was at 5.08. The smallest jump here is vertical, a direct gap. Silicon's isn't, which is why it absorbs weakly near its edge. Drag sideways to move k.
+> **understand it:** diamond's gap is 5.5 eV and visible photons stop at about 3.3. In this toy crystal, 3.79 eV at ka = π up to 6.98 eV at k = 0; the lone atom's line was at 5.08. The smallest jump here is vertical, a direct gap. Silicon's isn't, which is why it absorbs weakly near its edge. Drag along the bands to move k.
 
 ## One atom, many neighbours
 
@@ -238,7 +238,7 @@ zoom in on one. Each chromium is caged by six oxygens, and each oxygen is negati
 
 ![One chromium, six oxygens, step 2](img/s08-2.jpg)
 
-same cloud, same oxygens. Just turn it. _(let it turn, then drag the slider)_ Now the leaves point between the oxygens, and the energy drops. _(point at the formula)_ Four oxygens around the circle, so it repeats four times. Remember the one and the five.
+same cloud, same oxygens. Just turn it. _(let it turn, then drag along the curve)_ Now the leaves point between the oxygens, and the energy drops. _(point at the formula)_ Four oxygens around the circle, so it repeats four times. Remember the one and the five.
 
 > **understand it:** exact for this orbital in a perfect octahedral field, with Dq as the unit of energy: +6 Dq pointing at the oxygens, −4 Dq pointing between. At in-between angles the cloud is a mixture of two orbitals and the curve is its average energy, not a level.
 
@@ -314,7 +314,7 @@ and here's the jump that makes the colour. A photon comes in, one electron goes 
 
 > **understand it:** the transition is ⁴A₂ → ⁴T₂ and its energy is exactly 10 Dq, even with electron repulsion included. A second band, ⁴A₂ → ⁴T₁, sits higher up in the violet.
 
-### 11. How big is the gap? (1.5 min, from 9:45)
+### 11. How big is the gap? (1.25 min, from 9:45)
 
 **step 0** · [open the talk here](../index.html#s11-0)
 
@@ -348,7 +348,7 @@ so how wrong is it? The size is off by a factor of four. But the slope is almost
 
 > **understand it:** 0.54/2.24 = 24%. In ligand-field theory each chromium orbital that points at the oxygens pairs up with an oxygen orbital in a two-by-two matrix with unequal diagonals, and the chromium-like state gets pushed up by roughly β²/(energy difference). The red line is drawn through ruby's measured point with the published exponent 4.5; it isn't a set of measurements over this whole range.
 
-### 12. Turn the gap, change the colour (1 min, from 11:15)
+### 12. Turn the gap, change the colour (1 min, from 11:00)
 
 **step 0** · [open the talk here](../index.html#s12-0)
 
@@ -362,13 +362,13 @@ this is the visible spectrum, and the dark hills are what chromium eats. Emerald
 
 ![Turn the gap, change the colour, step 1](img/s12-1.jpg)
 
-now make the gap twelve percent bigger. That's all. _(let it run)_ The hills slide, the green gets eaten, and the red opens up. _(pause)_ Emerald turns into ruby. _(drag the slider back and forth)_
+now make the gap twelve percent bigger. That's all. _(let it run)_ The hills slide, the green gets eaten, and the red opens up. _(pause)_ Emerald turns into ruby. _(pull the hill back and forth along the colours)_
 
 → great. So why is the gap bigger in ruby? There's an obvious answer, and it's wrong.
 
 > **understand it:** 2.00 eV to 2.24 eV, or 16,130 to 18,070 cm⁻¹. Bands at 553 and 410 nm for ruby. In-between colours on the slider are what the model gives; real stones like alexandrite sit near the crossover and look green in daylight and red by candlelight.
 
-### 13. The whole lattice (1.5 min, from 12:15)
+### 13. The whole lattice (1.5 min, from 12:00)
 
 **step 0** · [open the talk here](../index.html#s13-0)
 
@@ -410,7 +410,7 @@ and here's what's measured. _(pause)_ That's why rubies are red.
 
 > **understand it:** García-Lastra and co-workers, 2005–2008. With the lattice field: 18,179 (ruby) and 15,739 (emerald); measured 18,070 and 16,130. In ruby the chromium sits at a site with no inversion or twofold symmetry, so the lattice field there is not zero; in emerald, symmetry makes it vanish at the chromium itself. Red spinel is a third case: emerald's site symmetry and nearly the same distance, yet it's red. The method gets the direction right there but overshoots (about 20,000 against a measured 18,520).
 
-### 14. The line that barely moves (1.25 min, from 13:45)
+### 14. The line that barely moves (1.25 min, from 13:30)
 
 **step 0** · [open the talk here](../index.html#s14-0)
 
@@ -446,7 +446,7 @@ this is the same emerald from the first slide, in the dark, with a light shone i
 
 ## No lattice at all
 
-### 15. A third green thing (0.75 min, from 15:00)
+### 15. A third green thing (0.75 min, from 14:45)
 
 **step 0** · [open the talk here](../index.html#s15-0)
 
@@ -468,13 +468,13 @@ chromium. _(pause)_ Same atom as the ruby and the emerald.
 
 ![A third green thing, step 2](img/s15-2.jpg)
 
-here's the gap for our two gems, and here are ten glasses people have measured. All of them push a bit less than emerald, so they land on the green side.  _(pause)_ But glass has no lattice. Nothing in there repeats. And I've just spent fifteen minutes telling you the crystal does it.
+here's the gap for our two gems, and here are ten glasses people have measured. All of them push a bit less than emerald, so they land on the green side. _(pause)_ But glass has no lattice. Nothing in there repeats. And I've just spent fifteen minutes telling you the crystal does it.
 
 → so let's take the crystal away and see what survives.
 
 > **understand it:** the ten are fluoride, tellurite, phosphate and silica glasses, 1.79 to 1.98 eV; ordinary silicate glasses sit in the same range. In glass chromium still gets its cage of six oxygens, but every cage is a slightly different size, so each chromium has its own 10 Dq. You see it in the red glow: that sharp line smears to about 200 cm⁻¹ wide in silicate glass, roughly ten times ruby's.
 
-### 16. Scramble the lattice (1 min, from 15:45)
+### 16. Scramble the lattice (1 min, from 15:30)
 
 **step 0** · [open the talk here](../index.html#s16-0)
 
@@ -488,7 +488,7 @@ everything so far used one thing: the pattern repeats. _(point left)_ Every atom
 
 ![Scramble the lattice, step 1](img/s16-1.jpg)
 
-now I'll wreck it. _(let it run)_ Swap links, one at a time. Rings with five sides, seven, eight. The pattern is gone, and so is k: there's no "next atom along" any more. That's glass. _(ask the room)_ Hands up if you think the gap is gone too.
+now I'll wreck it. _(let it run; P stops it on one swap, P again carries on)_ Swap links, one at a time. Rings with five sides, seven, eight. The pattern is gone, and so is k: there's no "next atom along" any more. That's glass. _(ask the room)_ Hands up if you think the gap is gone too.
 
 > **understand it:** 40 link swaps, each followed by letting the atoms settle. Bloch's theorem needs the repeat, so ka stops meaning anything. The picture of glass as a random network with the crystal's local bonding is Zachariasen's, from 1932.
 
@@ -496,13 +496,13 @@ now I'll wreck it. _(let it run)_ Swap links, one at a time. Rings with five sid
 
 ![Scramble the lattice, step 2](img/s16-2.jpg)
 
-_(pause)_ still there. You knew that already: a window is glass, and visible light goes straight through it. _(drag the slider back and forth)_ Crystal, glass. The gap doesn't care.
+_(pause)_ still there. You knew that already: a window is glass, and visible light goes straight through it. _(drag the network sideways, back and forth)_ Crystal, glass. The gap doesn't care.
 
 → which is strange, because I just threw away the thing we used to get the bands. So why does it survive?
 
 > **understand it:** in this model the gap is 1.10 β at every stage of the scramble, worked out from the full matrix (480 by 480) at the start, middle and end.
 
-### 17. Why the gap survives (1 min, from 16:45)
+### 17. Why the gap survives (1 min, from 16:30)
 
 **step 0** · [open the talk here](../index.html#s17-0)
 
@@ -530,19 +530,19 @@ add them up. The top level can come down by three gamma at most. The bottom one 
 
 > **understand it:** this is Weaire and Thorpe's result from 1971, made for amorphous silicon with four links (gap at least 2β − 4γ). The step from "each piece" to "the whole" is Weyl's inequality: adding a matrix whose eigenvalues lie between −3γ and 0 moves every level by something between −3γ and 0. Drag up or down to change γ: the gap closes at γ = 2β/3. What it leaves out: in real glass the links aren't all equal, so β and γ vary a little from place to place. That blurs the edges of the gap into tails (Urbach tails), and electrons in those tail states are trapped in one spot (Anderson localisation).
 
-### 18. Which one is the glass? (1 min, from 17:45)
+### 18. Which one is the glass? (1 min, from 17:30)
 
 **step 0** · [open the talk here](../index.html#s18-0)
 
 ![Which one is the glass?, step 0](img/s18-0.jpg)
 
-two boxes of the same atoms. One is a liquid. One is a glass. _(ask the room)_ Which is which? Hands up for left. Hands up for right. _(wait for the hands)_
+two boxes of the same atoms. One is a liquid. One is a glass. _(ask the room)_ Which one's the glass? Hands up for left. Hands up for right. _(wait for the hands, then click the box most of them picked)_
 
 **step 1** · [open the talk here](../index.html#s18-1)
 
 ![Which one is the glass?, step 1](img/s18-1.jpg)
 
-let's press play. I'm following nine atoms in each. _(let it run, about nine seconds)_
+let's press play. I'm following nine atoms in each. _(let it run, about nine seconds; S slows it down)_
 
 > **understand it:** a computer simulation, 400 atoms of two sizes in each box, same density. The left is at temperature 0.7 and the right at 0.2, in the model's units. Both clips cover the same stretch of time. Drag sideways to move through it.
 
@@ -550,7 +550,7 @@ let's press play. I'm following nine atoms in each. _(let it run, about nine sec
 
 ![Which one is the glass?, step 2](img/s18-2.jpg)
 
-left, liquid. Right, glass. On the left everybody wanders off. On the right they just rattle.
+left, liquid. Right, glass. _(look at what they picked)_ On the left everybody wanders off. On the right they just rattle.
 
 **step 3** · [open the talk here](../index.html#s18-3)
 
@@ -562,21 +562,23 @@ so what's different about the arrangement? _(pause)_ Count the neighbours. Six p
 
 > **understand it:** neighbours counted out to the first dip in the spacing curve (1.45 atom widths). The cold box does have slightly sharper spacing: its first peak is 4.6 against 3.1. So "the same" means "far too similar to explain what happens next", which is how the field puts it: the relaxation time grows by many orders of magnitude while ordinary measures of structure change only modestly.
 
-### 19. Why is glass solid? (0.75 min, from 18:45)
+### 19. Why is glass solid? (1 min, from 18:30)
 
 **step 0** · [open the talk here](../index.html#s19-0)
 
 ![Why is glass solid?, step 0](img/s19-0.jpg)
 
-this is real glass, measured. At fifteen hundred degrees it pours like honey. Now cool it down. Every step up this side is a hundred times thicker.
+this is real glass, measured. At fifteen hundred degrees it pours like honey. Every step up this side is a hundred times thicker. _(ask the room)_ Now cool it down. Where does it turn solid? _(draw what they say, starting at the white dot; a click wipes it)_
+
+> **understand it:** water would jump: runny at 1 degree, solid at minus 1. So a sudden step is a fair guess. You can skip the drawing and just advance.
 
 **step 1** · [open the talk here](../index.html#s19-1)
 
 ![Why is glass solid?, step 1](img/s19-1.jpg)
 
-_(let it climb)_ No jump. No moment where it freezes. It just gets thicker, and thicker, billions of times thicker, until it's what we call a solid. _(point at pitch)_ Pitch drips about once every ten years. This went past that long ago.
+_(let it climb past their line)_ No jump. No moment where it freezes. It just gets thicker, billions of times thicker, until we call it a solid. _(point at pitch)_ Pitch drips about once every ten years. This went past that long ago.
 
-> **understand it:** NIST's reference glass 717a, a borosilicate. The curve is NIST's own fit. Certified from 932 to 1555 °C; the colder part is given for information only. 10^1.2 Pa·s at 1500 °C, 10^10.8 at 545 °C. Pitch is about 2.3 × 10⁸ Pa·s, from the pitch drop experiment.
+> **understand it:** NIST's reference glass 717a, a borosilicate. The curve is NIST's own fit. Certified from 932 to 1555 °C; the colder part is given for information only. 10^1.2 Pa·s at 1500 °C, 10^10.8 at 545 °C. Pitch is about 2.3 × 10⁸ Pa·s, from the pitch drop experiment. Drag along the graph to stop at any temperature.
 
 **step 2** · [open the talk here](../index.html#s19-2)
 

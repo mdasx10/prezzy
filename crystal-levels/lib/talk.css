@@ -116,6 +116,10 @@ img.figure { display: block; object-fit: contain; }
 #drawing-board.white canvas { filter: invert(1); }
 body.board-on:not(.presenter) { background: #000; }
 body.board-white:not(.presenter) { background: #fff; }
+/* Live numbers inside an equation (\live{name}{0.00}) keep their place while they change. */
+.live { display: inline-block; text-align: center; }
+/* The presenter's cue that S is on: the progress bar goes faint. */
+body.slow #scrubber .fill { opacity: .45; }
 #notes-overlay { position: absolute; left: 0; right: 0; bottom: 18px; max-height: 300px; overflow: auto; z-index: 55;
   background: rgba(20, 20, 20, .94); border-top: 1px solid var(--rule); padding: 18px 40px; box-sizing: border-box;
   font-size: 24px; line-height: 1.4; color: #d8d8d8; display: none; }
