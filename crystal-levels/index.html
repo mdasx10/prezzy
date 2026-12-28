@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>same atom, different colour</title>
-<meta name="claude:search" content="A presenter-driven physics talk on why an atom's energy levels change inside a crystal lattice: orbital overlap, energy bands and crystal-field splitting, told through ruby and emerald, which get their colours from the same chromium atom. Dark slides with speaker notes, live sliders and a Manim animation. A solid-state physics, quantum mechanics or crystal field lecture.">
+<meta name="claude:search" content="A presenter-driven physics talk on why an atom's energy levels change inside a crystal lattice: orbital overlap, energy bands and crystal-field splitting, told through ruby and emerald, which get their colours from the same chromium atom, with the maths worked on screen: a two-by-two matrix, tight-binding bands and the size of 10Dq. Dark slides with speaker notes, live sliders and a Manim animation. A solid-state physics, quantum mechanics or crystal field lecture.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="lib/talk.css">
@@ -17,6 +17,10 @@
   .tag { position: absolute; font-size: 36px; line-height: 1.25; white-space: nowrap; }
   .gem { position: absolute; mix-blend-mode: lighten; }
   .at { position: absolute; }
+  .eq.m { font-size: 48px; }
+  .eq.s { font-size: 42px; }
+  .row { display: flex; align-items: center; white-space: nowrap; }
+  .row .w { font-size: 36px; width: 255px; }
   .control { position: absolute; }
   .control .label { display: flex; justify-content: space-between; }
   input[type=range] { width: 100%; accent-color: var(--warm); height: 34px; margin: 0; }
@@ -29,7 +33,7 @@
 <div id="stage">
 
   <!-- 1 -->
-  <section class="slide" id="gems" data-name="Two gems" data-module="Same atom" data-transition="fade" data-minutes="1">
+  <section class="slide" id="gems" data-name="Two gems" data-module="Same atom" data-transition="fade" data-minutes=".75">
     <img class="gem" src="media/img/ruby.jpg" alt="Rough red ruby crystal on white rock" style="left:80px;top:215px;width:860px">
     <img class="gem" src="media/img/emerald.jpg" alt="The Gachalá emerald, a large green crystal lit from behind" style="left:1010px;top:195px;width:860px">
     <div class="tag rose" data-step="1" style="left:400px;top:850px">chromium</div>
@@ -43,21 +47,25 @@ Understand it: in both stones it is the ion Cr³⁺ sitting where an Al³⁺ sho
   </section>
 
   <!-- 2 -->
-  <section class="slide" id="atom" data-name="One atom, sharp levels" data-minutes="1.25">
+  <section class="slide" id="atom" data-name="One atom, sharp levels" data-minutes="1.5">
     <canvas class="full" width="2880" height="1620" aria-label="An electron's well with two energy levels, and the one colour it absorbs"></canvas>
-    <div class="at eq" data-step="1" style="left:1260px;top:200px" data-tex="\warm{hf} = \cool{E_2} - \cool{E_1}"></div>
-    <div class="at eq" data-step="2" style="left:1260px;top:330px" data-tex="\big(\hat T + V(x)\big)\,\psi = \cool{E}\,\psi"></div>
-    <aside class="notes">Say: here's an atom, simplified to one dimension. The grey curve is the pull the electron feels. The electron is trapped in that dip, so its wave has to fit, and only certain energies work. Those are the levels.
-Understand it: this is a real Schrödinger equation, with V = −U/cosh²(x/w), U = 10.2 eV, w = 1.5 Å. It has exactly two bound levels, at −6.77 and −1.69 eV, and the exact solution is known, which is how the numerics were checked. It is a toy atom, not chromium.</aside>
-    <aside class="notes" data-step="1">Say: to climb from one level to the other the electron needs exactly the difference, so it takes one photon of exactly that energy. One gap, one missing colour. (point at the dark line)
+    <div class="at eq m" data-step="1" style="left:1180px;top:95px" data-tex="\warm{hf} = \cool{E_2} - \cool{E_1}"></div>
+    <div class="at eq m" data-step="2" style="left:1180px;top:190px" data-tex="\Big(-\frac{\hbar^2}{2m}\frac{d^2}{dx^2} + V(x)\Big)\,\psi = \cool{E}\,\psi"></div>
+    <div class="at eq m" data-step="2" style="left:1180px;top:330px" data-tex="V(x) = -\frac{U}{\cosh^2(x/\warm{w})}"></div>
+    <div class="at eq m" data-step="3" style="left:1180px;top:480px" data-tex="\cool{E_n} = -\frac{\hbar^2}{2m\,\warm{w}^2}\,(s+1-n)^2"></div>
+    <div class="at eq s" data-step="3" style="left:1180px;top:620px" data-tex="s(s+1) = 2mU\warm{w}^2/\hbar^2"></div>
+    <aside class="notes">Say: here's an atom, simplified to one dimension. The grey curve is the pull the electron feels. It's trapped in that dip, so its wave has to fit, and only certain energies work. Those are the levels.</aside>
+    <aside class="notes" data-step="1">Say: to climb, the electron needs exactly the difference, so it takes one photon of exactly that energy. One gap, one missing colour. (point at the dark line)
 Understand it: 5.08 eV is in the ultraviolet, 244 nm. Emission is the same thing in reverse.</aside>
-    <aside class="notes" data-step="2">Say: now look at what the equation says. The levels come out of V, the shape of the dip. (let the sweep run) Change the shape, and the levels move, and the colour moves with them. (drag sideways to do it again) That's the whole talk, really. A crystal changes V.
+    <aside class="notes" data-step="2">Say: this is the Schrödinger equation. Kinetic energy, plus V, the shape of the dip. I picked a V you can solve exactly.
+Understand it: it's the Pöschl–Teller well, with U = 10.2 eV and w = 1.5 Å. A toy atom, not chromium.</aside>
+    <aside class="notes" data-step="3">Say: so here are the levels. (point at s) At this width s is exactly two, so the brackets are two squared and one squared: the bottom level is four times deeper than the top one. And w is sitting right there in the answer. (let the sweep run) Change the shape, the levels move, the colour moves. That's the whole talk: a crystal changes V.
 Next: so what's the simplest thing that can change it? Another atom.
-Understand it: the sweep changes only the width w, from 1.5 to 1.1 Å and back. A narrower well squeezes the wave, which costs kinetic energy, so both levels rise by different amounts.</aside>
+Understand it: ħ²/2mw² = 3.81/2.25 = 1.69 eV, so E₁ = −4 × 1.69 = −6.77 and E₂ = −1.69 eV, and the photon is 3ħ²/2mw² = 5.08 eV. Bound states exist for n < s + 1, so this well has two. The sweep takes w from 1.5 to 1.1 Å at fixed U; s changes too, so the levels don't simply scale as 1/w². Drag sideways to do it by hand.</aside>
   </section>
 
   <!-- 3 -->
-  <section class="slide" id="two" data-name="Bring in a neighbour" data-module="Many atoms" data-transition="fade" data-minutes="1.75">
+  <section class="slide" id="two" data-name="Bring in a neighbour" data-module="Many atoms" data-transition="fade" data-minutes="1">
     <canvas class="full" width="2880" height="1620" aria-label="Two wells brought together; each level splits into two"></canvas>
     <div class="control" style="left:1276px;top:905px;width:522px">
       <input id="a-slider" type="range" min="4.5" max="12" step="0.05" value="12" aria-label="distance between the atoms">
@@ -66,63 +74,119 @@ Understand it: the sweep changes only the width w, from 1.5 to 1.1 Å and back. 
 Understand it: 12 Å is about five times a normal bond length.</aside>
     <aside class="notes" data-step="1">Say: push them together. (let it run) The waves start to overlap, and one level becomes two. (point at the right-hand plot, the fork) The top level splits first, because its wave sticks out furthest. The bottom one barely notices.
 Understand it: outer electrons do the bonding and carry the colour; inner ones stay atomic. The splitting grows roughly exponentially as the tails overlap. At 5 Å the upper pair is at −2.41 and −1.18 eV, the lower pair at −6.98 and −6.77 eV.</aside>
-    <aside class="notes" data-step="2">Say: why two? The waves can meet in step, or out of step. In step, they add up in the middle, and the electron gets to spread over both atoms. That's lower energy. Out of step, they cancel in the middle, and that costs energy. (drag the slider if anyone wants to see it again)
-Next: two atoms, two levels. (ask the room) What do three atoms give you?
-Understand it: these are the bonding and antibonding states. The states of the pair must be even or odd about the midpoint, because the potential is symmetric; the solver uses exactly that. The neighbour's pull also lowers both levels a little, so the split isn't symmetric about the single-atom level.</aside>
+    <aside class="notes" data-step="2">Say: why two? The waves can meet in step, or out of step. In step, they add up in the middle. Out of step, they cancel there, and that costs energy.
+Next: that's the picture. The maths behind it is a two by two matrix, and we'll use it twice.
+Understand it: these are the bonding and antibonding states. The pair is symmetric about its midpoint, so every state must be even or odd; the solver uses exactly that.</aside>
+  </section>
+
+  <!-- 3b -->
+  <section class="slide" id="pair" data-name="The two-by-two matrix" data-minutes="1.5">
+    <canvas class="full" width="2880" height="1620" aria-label="The upper pair of levels against distance: a shared average alpha, and beta above and below it"></canvas>
+    <div class="at eq" data-tex="\psi = c_1\,\phi_1 + c_2\,\phi_2" style="left:140px;top:130px"></div>
+    <div class="at eq" data-step="1" style="left:140px;top:265px" data-tex="\begin{pmatrix} \alpha & \warm{\beta} \\ \warm{\beta} & \alpha \end{pmatrix}\begin{pmatrix} c_1 \\ c_2 \end{pmatrix} = \cool{E}\begin{pmatrix} c_1 \\ c_2 \end{pmatrix}"></div>
+    <div class="at eq" data-step="2" style="left:140px;top:470px" data-tex="(\alpha - \cool{E})^2 - \warm{\beta}^2 = 0"></div>
+    <div class="at eq" data-step="2" style="left:140px;top:590px" data-tex="\cool{E} = \alpha \pm \warm{\beta}"></div>
+    <div class="at eq" data-step="3" style="left:140px;top:735px" data-tex="\psi_\pm = \tfrac{1}{\sqrt 2}\,(\phi_1 \pm \phi_2)"></div>
+    <aside class="notes">Say: here's that top fork again, zoomed in. The electron can be on atom one or on atom two, so write its wave as some of each. c one and c two are how much.</aside>
+    <aside class="notes" data-step="1">Say: put that into Schrödinger's equation and you get this. Alpha is the energy of sitting on one atom. Beta is what links the two: how much the waves overlap. (point at the dashed line) Alpha is the middle of the fork.
+Understand it: α = ⟨φ₁|H|φ₁⟩ and β = ⟨φ₁|H|φ₂⟩, with φ₁ and φ₂ made orthogonal. α drifts slightly with distance because the neighbour's pull reaches in. That's why the dashed line isn't quite flat.</aside>
+    <aside class="notes" data-step="2">Say: (ask the room) when does that have a solution? When the determinant is zero. Alpha minus E, squared, equals beta squared. So E is alpha plus beta, or alpha minus beta. (point at the arrows) The average stays put. The link splits it.</aside>
+    <aside class="notes" data-step="3">Say: put each energy back in and you get the two waves: added, and subtracted. That's the in-step and out-of-step picture. (let the sweep run) And pull the atoms apart: beta dies away, and the fork closes.
+Next: two atoms, two by two. So for a whole crystal...
+Understand it: at 5 Å, α = −1.79 and β = 0.61 eV; at 9 Å β is about 0.05. The tails decay like e^(−κa), so β does too. Which sign goes with which wave depends on how you point φ₂; the two energies don't.</aside>
   </section>
 
   <!-- 4 -->
-  <section class="slide" id="bands" data-name="From levels to bands" data-transition="fade" data-minutes="1.5">
+  <section class="slide" id="bands" data-name="From levels to bands" data-transition="fade" data-minutes=".75">
     <canvas class="full" width="2880" height="1620" aria-label="Energy levels for chains of 1, 2, 3, 5, 10 and 20 atoms, and a crystal"></canvas>
-    <aside class="notes">Say: same two levels as before: one atom, then two atoms at five ångströms.</aside>
-    <aside class="notes" data-step="1">Say: three atoms, three levels. Five atoms, five. Every atom you add brings one more.</aside>
-    <aside class="notes" data-step="2">Say: ten. Twenty. (pause) Look at the height, though. It stops growing. More atoms don't make it taller, they just fill it in.
-Understand it: the width is set by how strongly nearest neighbours overlap, not by how many atoms there are. In the simplest model the levels are E = α + 2β cos(kπ/(N+1)), which always stay inside α ± 2β. Computed here: the upper group spans 2.25 eV for 5 atoms and 2.82 eV for 20.</aside>
-    <aside class="notes" data-step="3">Say: a real crystal has something like ten to the twenty-three. The levels are so close together you can't tell them apart. That's a band. And the empty stretch between them is the gap.
-Next: so what does that do to the light?
-Understand it: spacing between levels in a band is about 1 eV / 10²³, hopelessly smaller than thermal energy (0.025 eV). The last column is drawn as a solid block from the 20-atom edges.</aside>
+    <aside class="notes">Say: one atom, then two. (ask the room) What do three give you?</aside>
+    <aside class="notes" data-step="1">Say: three. Every atom adds a level. But look at the height: it stops growing. More atoms only fill it in.
+Understand it: the upper group spans 2.25 eV for 5 atoms and 2.82 eV for 20.</aside>
+    <aside class="notes" data-step="2">Say: a real crystal has about ten to the twenty-three. You can't tell them apart any more. That's a band, and the empty stretch is the gap.
+Next: so why does the height stop growing? The same matrix tells you.
+Understand it: the last column is drawn as a solid block from the 20-atom edges.</aside>
+  </section>
+
+  <!-- 4b -->
+  <section class="slide" id="chain" data-name="The band is a cosine" data-minutes="1.5">
+    <canvas class="full" width="2880" height="1620" aria-label="Energy against ka: cosine curves, with the 20-atom levels landing on them"></canvas>
+    <div class="at eq m" style="left:110px;top:130px" data-tex="\alpha\,c_n + \warm{\beta}\,(c_{n-1} + c_{n+1}) = \cool{E}\,c_n"></div>
+    <div class="at eq m" data-step="1" style="left:110px;top:275px" data-tex="c_n = e^{ikna}"></div>
+    <div class="at eq m" data-step="1" style="left:110px;top:385px" data-tex="\cool{E} = \alpha + \warm{\beta}\,(e^{-ika} + e^{ika})"></div>
+    <div class="at eq" data-step="1" style="left:110px;top:510px" data-tex="\cool{E}(k) = \alpha + 2\warm{\beta}\cos ka"></div>
+    <div class="at eq m" data-step="3" style="left:110px;top:655px" data-tex="{} + 2\beta_2\cos 2ka + 2\beta_3\cos 3ka + \cdots"></div>
+    <aside class="notes">Say: a long row of atoms. Each one is linked only to the neighbour on its left and the one on its right, so every row of the matrix is the same line. (point at the stack) These are the twenty-atom levels from a moment ago.
+Understand it: the matrix has α down the diagonal and β on either side of it.</aside>
+    <aside class="notes" data-step="1">Say: every atom looks the same, so guess a wave that only changes its phase from one atom to the next. Everything cancels, and out drops a cosine. (point at the arrow) A cosine only goes from minus one to one, so the band can't be taller than four beta, however many atoms you add.
+Understand it: this is Bloch's theorem in one line. k is the phase step per unit length; ka from 0 to π covers it. β is negative for the lower band and positive for the upper one, which is why they curve opposite ways.</aside>
+    <aside class="notes" data-step="2">Say: now the test. Those twenty levels came from solving the full equation, with no cosine in it. (let them land) Bottom band: right on it. Top band: (pause) not quite.
+Understand it: the curves are least-squares fits, with each level placed at ka = jπ/21, the standing waves of a 20-atom chain. Lower band: within 0.004 eV. Upper: up to 0.41 eV off, with β = 0.65 eV, close to the 0.61 from two atoms.</aside>
+    <aside class="notes" data-step="3">Say: because we only counted next-door neighbours, and the top waves reach further than that. Add the second neighbour, the third, and it fits.
+Next: so now we can say exactly which photons a crystal eats.
+Understand it: with links out to the fourth neighbour the upper band fits to 0.06 eV. This is a tight-binding model, and adding hops until it fits is how it's really used.</aside>
   </section>
 
   <!-- 5 -->
-  <section class="slide" id="light" data-name="A line becomes a band" data-transition="fade" data-minutes="1.25">
-    <canvas class="full" width="2880" height="1620" aria-label="One atom absorbs one photon energy; a crystal absorbs a range"></canvas>
+  <section class="slide" id="light" data-name="A line becomes a band" data-minutes="1">
+    <canvas class="full" width="2880" height="1620" aria-label="Vertical jumps between two bands, and the range of photon energies they absorb"></canvas>
+    <div class="at eq" data-step="1" style="left:1070px;top:215px" data-tex="\warm{hf} = \cool{E_2}(k) - \cool{E_1}(k)"></div>
     <aside class="notes">Say: one atom, one jump, one line. Same as before.</aside>
-    <aside class="notes" data-step="1">Say: in the crystal the electron can start anywhere in the lower band and land anywhere in the upper one. So the single line smears into a whole range, with a sharp start at the gap. (point at the left edge) Anything below the gap goes straight through.
+    <aside class="notes" data-step="1">Say: in the crystal the levels bend with k. And a photon can lift an electron but it can't really push it sideways, so k stays the same. The jump is straight up.
+Understand it: the photon's own k is 2π/λ, about 0.003 per ångström here, against π/a = 0.63. That's a couple of hundred times smaller.</aside>
+    <aside class="notes" data-step="2">Say: so slide along k and the jump changes size. (let it run) One line has become a whole range, and it starts at the smallest jump. (point at the left edge) That's the gap. Anything below it goes straight through.
 Next: and that edge is something you can see with your own eyes.
-Understand it: the edge is at 3.79 eV, the single atom's line was at 5.08 eV, so the crystal absorbs colours the atom would have ignored. Drawn here: every energy difference between the two bands. In a real crystal the photon carries almost no momentum, so only vertical jumps (same k) are allowed, which reshapes the range but keeps an edge.</aside>
+Understand it: 3.79 eV at ka = π up to 6.98 eV at k = 0; the lone atom's line was at 5.08. The smallest jump here is vertical, a direct gap. Silicon's isn't, which is why it absorbs weakly near its edge. Drag sideways to move k.</aside>
   </section>
 
   <!-- 6 -->
-  <section class="slide" id="spacing" data-name="Diamond, silicon, tin" data-minutes="1">
+  <section class="slide" id="spacing" data-name="Diamond, silicon, tin" data-minutes=".75">
     <canvas class="full" width="2880" height="1620" aria-label="Measured band gap against the distance between atoms for diamond, silicon, germanium and grey tin"></canvas>
     <aside class="notes">Say: real crystals now. Diamond: atoms packed very close, and a huge gap, five and a half electronvolts. (point at the coloured strip) Visible light doesn't have enough energy to cross it, so it goes straight through. Diamond is clear.</aside>
     <aside class="notes" data-step="1">Say: silicon has the same arrangement of atoms, only spaced further apart. (ask the room) Above or below the coloured strip? (advance) Below. Every visible photon can cross. That's why a silicon chip is a grey mirror and a diamond is a window.
 Understand it: silicon's gap is 1.12 eV at room temperature, in the infrared (1107 nm). All four crystals have the diamond structure and four outer electrons per atom.</aside>
     <aside class="notes" data-step="2">Say: germanium, smaller still. And grey tin: the gap is gone.
 Next: so overlap explains a lot. But it can't explain our ruby. Here's why.
-Understand it: these are different elements, so spacing isn't the only thing that changes, but the trend is the same one the two-atom slide shows. Gaps at 300 K: diamond 5.47, Si 1.12, Ge 0.66, α-Sn about 0 eV. Bond lengths 1.54, 2.35, 2.45, 2.81 Å.</aside>
+Understand it: here the gap is the fork itself. Each bond is a pair, with its two electrons in α − β, and the empty states start from α + β. Closer atoms, bigger β, bigger gap. (In the chain, closer atoms widen the bands and shrink the gap instead: which one wins depends on the crystal.) These are also different elements, so spacing isn't the only thing that changes. Gaps at 300 K: diamond 5.47, Si 1.12, Ge 0.66, α-Sn about 0 eV. Bond lengths 1.54, 2.35, 2.45, 2.81 Å.</aside>
   </section>
 
   <!-- 7 -->
-  <section class="slide" id="ion" data-name="One chromium, six oxygens" data-module="One atom, many neighbours" data-minutes="2">
+  <section class="slide" id="ion" data-name="One chromium, six oxygens" data-module="One atom, many neighbours" data-minutes="1.5">
     <canvas class="full" width="2880" height="1620" aria-label="A chromium ion's d orbital surrounded by six oxygens, and its energy against the angle it points"></canvas>
     <div class="control" data-step="2" data-enter="none" style="left:1232px;top:905px;width:556px">
       <input id="phi-slider" type="range" min="0" max="90" step="0.5" value="45" aria-label="angle of the orbital">
     </div>
+    <div class="at eq m" data-step="2" style="left:1240px;top:70px" data-tex="\cool{E}(\varphi) = Dq\,(1 + 5\cos 4\varphi)"></div>
     <div class="tag muted" data-step="2" style="left:140px;top:965px;font-size:28px">drag to turn</div>
     <aside class="notes">Say: in a ruby, only about one metal atom in a hundred is a chromium. They're strangers. Their waves never touch each other. So no chromium band, no smearing. (pause) But something still changes the colour.
 Understand it: drawn as a flat grid with 3 chromiums in 288 sites; the real lattice is three-dimensional. Mean separation at 1% is several site spacings, and the 3d orbital is compact. (Heavily doped ruby does show weak pair effects.)</aside>
     <aside class="notes" data-step="1">Say: zoom in on one. Each chromium is caged by six oxygens, and each oxygen is negative. The blue cloud is one of chromium's outer electrons, shaped like a four-leaf clover, and right now its leaves point straight at the oxygens. Negative next to negative. (point at the right) So its energy goes up.
 Understand it: the cloud is 2,600 points drawn from the actual d(x²−y²) probability; the two blues are the two signs of the wave. The dashed line is the energy the electron would have if the oxygens' charge were smeared evenly over a sphere.</aside>
-    <aside class="notes" data-step="2">Say: same cloud, same oxygens. Just turn it. (let it turn, then drag the slider) Now the leaves point between the oxygens, and the energy drops. Nothing about the atom changed. Only which way it points.
-Understand it: the curve is E = Dq(1 + 5 cos 4φ), exact for this orbital in a perfect octahedral field: +6 Dq pointing at the oxygens, −4 Dq pointing between. At in-between angles the cloud is a mixture of two orbitals and the curve is its average energy, not a level.</aside>
+    <aside class="notes" data-step="2">Say: same cloud, same oxygens. Just turn it. (let it turn, then drag the slider) Now the leaves point between the oxygens, and the energy drops. (point at the formula) Four oxygens around the circle, so it repeats four times. Remember the one and the five.
+Understand it: exact for this orbital in a perfect octahedral field, with Dq as the unit of energy: +6 Dq pointing at the oxygens, −4 Dq pointing between. At in-between angles the cloud is a mixture of two orbitals and the curve is its average energy, not a level.</aside>
     <aside class="notes" data-step="3">Say: the difference between the best and worst direction has a name. Ten D q. It measures how hard the neighbours push.
-Next: chromium has five of these clouds. Let's do all of them.
+Next: so where do the one and the five come from? You've already solved it.
 Understand it: the factor of 10 is a historical convention from the point-charge calculation. People also call it Δ, the crystal-field splitting. Nearly all of it in real oxides comes from orbital overlap with the oxygens rather than bare charge, but the 2-up, 3-down pattern is fixed by symmetry and comes out the same.</aside>
   </section>
 
+  <!-- 7b -->
+  <section class="slide" id="same" data-name="The same matrix again" data-minutes="1.25">
+    <canvas class="full" width="2880" height="1620" aria-label="Two circulating d states mixed by the oxygens into one that points at them and one that points between"></canvas>
+    <div class="at eq" style="left:120px;top:130px" data-tex="\psi = c_1\,e^{+2i\varphi} + c_2\,e^{-2i\varphi}"></div>
+    <div class="at eq" data-step="1" style="left:120px;top:265px" data-tex="Dq\begin{pmatrix} 1 & \warm{5} \\ \warm{5} & 1 \end{pmatrix}\begin{pmatrix} c_1 \\ c_2 \end{pmatrix} = \cool{E}\begin{pmatrix} c_1 \\ c_2 \end{pmatrix}"></div>
+    <div class="at eq" data-step="2" style="left:120px;top:480px" data-tex="\cool{E} = Dq\,(1 \pm \warm{5})"></div>
+    <div class="at eq" data-step="2" style="left:120px;top:610px" data-tex="\cos 2\varphi \;\to\; +6\,Dq"></div>
+    <div class="at eq" data-step="2" style="left:120px;top:715px" data-tex="\sin 2\varphi \;\to\; -4\,Dq"></div>
+    <aside class="notes">Say: looking down from above now. In a lone atom the electron runs around the nucleus, one way or the other. Smooth rings, same energy. So write its wave as some of each. (pause) Look familiar?
+Understand it: these are the d states with angular momentum +2 and −2 about the vertical axis. The picture is the density seen from above, with the four oxygens in that plane; two more sit above and below.</aside>
+    <aside class="notes" data-step="1">Say: it's the same matrix. One on the diagonal, five off it. Last time the link was two atoms overlapping. This time it's one atom, and the link is the oxygens. (ask the room) So what are the energies?
+Understand it: the off-diagonal element is ⟨+2|V|−2⟩. It picks out the part of V that goes like cos 4φ, which only four-fold neighbours can supply. Checked by summing six point charges directly: 1.000 and 5.000 Dq.</aside>
+    <aside class="notes" data-step="2">Say: one plus five, one minus five. Six and minus four. (let it run) Add the two rings and you get a standing wave that points at the oxygens. Subtract them, and it points between. Same trick as the two atoms.
+Next: that's two of chromium's five clouds. Here are all of them.
+Understand it: e^(+2iφ) + e^(−2iφ) = 2cos 2φ, the d(x²−y²) shape, and the difference gives sin 2φ, which is d(xy). The other three don't mix: m = 0 sits at +6 Dq and m = ±1 at −4 Dq. Total: 6 + 6 − 4 − 4 − 4 = 0.</aside>
+  </section>
+
   <!-- 8 -->
-  <section class="slide" id="split" data-name="Five orbitals: two up, three down" data-minutes="1.5">
+  <section class="slide" id="split" data-name="Five orbitals: two up, three down" data-minutes="1">
     <figure class="manim-clip" data-manim-clip="Split" data-steps-from="1" style="left:0;top:0;width:1920px;height:1080px"></figure>
     <aside class="notes">Say: these are the five shapes that electron cloud can have. In a lone ion they all cost the same. (point at the level)</aside>
     <aside class="notes" data-step="1">Say: put the oxygens in. (ask the room before you point) Which ones point straight at a neighbour? These two. They go up. The other three point between, and they go down.
@@ -130,19 +194,37 @@ Understand it: the pair is called e_g and the triplet t₂g. +6 Dq × 2 and −4
     <aside class="notes" data-step="2">Say: chromium has three of these outer electrons. They take one low seat each.
 Understand it: Cr³⁺ is 3d³. Hund's rule: three parallel spins in three different orbitals.</aside>
     <aside class="notes" data-step="3">Say: and here's the jump that makes the colour. A photon comes in, one electron goes from low to high. (pause) In a lone chromium ion this gap is zero. The crystal made it.
-Next: so if I change the gap, I should be able to change the colour.
+Next: so how big is that gap? We can work it out.
 Understand it: the transition is ⁴A₂ → ⁴T₂ and its energy is exactly 10 Dq, even with electron repulsion included. A second band, ⁴A₂ → ⁴T₁, sits higher up in the violet.</aside>
   </section>
 
+  <!-- 8b -->
+  <section class="slide" id="size" data-name="How big is the gap?" data-minutes="1.75">
+    <canvas class="full" width="2880" height="1620" aria-label="10 Dq against chromium-oxygen distance on logarithmic axes: ruby's measured value and the point-charge result"></canvas>
+    <div class="at eq m" style="left:110px;top:120px" data-tex="V(\mathbf r) = \sum_{i=1}^{6} \frac{\violet{2}e^2}{4\pi\varepsilon_0\,|\mathbf r - \mathbf R_i|}"></div>
+    <div class="at eq s" data-step="1" style="left:110px;top:325px" data-tex="= \text{const} + \frac{35}{4}\,\frac{\violet{2}e^2}{4\pi\varepsilon_0\,a^5}\Big(x^4+y^4+z^4-\tfrac35 r^4\Big) + \cdots"></div>
+    <div class="at eq" data-step="2" style="left:110px;top:510px" data-tex="\warm{10Dq} = \frac53\,\frac{\violet{2}e^2}{4\pi\varepsilon_0}\,\frac{\langle r^4\rangle}{a^5}"></div>
+    <div class="at eq row violet" data-step="3" style="left:110px;top:735px"><span class="w">charges only</span><span data-inline data-tex="a^{-5}"></span></div>
+    <div class="at eq row rose" data-step="3" style="left:110px;top:825px"><span class="w">ruby</span><span data-inline data-tex="a^{-4.5}"></span></div>
+    <aside class="notes">Say: treat the oxygens as six little charges of minus two, and add up Coulomb's law. (point) Ruby's measured gap is up here: 2.24 electronvolts. Can six charges make that?</aside>
+    <aside class="notes" data-step="1">Say: the electron is close in, the oxygens are further out, so expand in r over a. The first piece is a constant: it lifts everything the same. The x, y and z pieces cancel, because the cage is symmetric. The first thing that can tell directions apart is fourth order.
+Understand it: odd terms vanish by inversion. The quadratic term could only be x² + y² + z², and Coulomb potentials obey ∇²V = 0, so its coefficient is zero. The sixth-order term exists but averages to zero for d electrons, which only see up to fourth order. r⁴ over a⁵ is where the fifth power comes from.</aside>
+    <aside class="notes" data-step="2">Say: average that over chromium's electron and there's the gap. Fourth power of the electron's size, over the fifth power of the distance. Put the numbers in: (pause) 0.54. We needed 2.24.
+Understand it: ⟨r⁴⟩ = 4.23 bohr⁴ from a Hartree–Fock calculation of Cr³⁺, a = 1.965 Å = 3.713 bohr. (5/3) × 2 × 4.23 / 3.713⁵ = 0.0200 hartree = 0.54 eV.</aside>
+    <aside class="notes" data-step="3">Say: so how wrong is it? The size is off by a factor of four. But the slope is almost right: squeeze a ruby and the gap really does go like distance to the minus four and a half. The oxygens aren't points. Their electrons overlap with chromium's, and overlap splits levels too. That's our beta again.
+Next: take the measured gap, then. What colour does it make?
+Understand it: 0.54/2.24 = 24%. In ligand-field theory each chromium orbital that points at the oxygens pairs up with an oxygen orbital in a two-by-two matrix with unequal diagonals, and the chromium-like state gets pushed up by roughly β²/(energy difference). The red line is drawn through ruby's measured point with the published exponent 4.5; it isn't a set of measurements over this whole range.</aside>
+  </section>
+
   <!-- 9 -->
-  <section class="slide" id="colour" data-name="Turn the gap, change the colour" data-minutes="1.5">
+  <section class="slide" id="colour" data-name="Turn the gap, change the colour" data-minutes="1.25">
     <canvas class="full" width="2880" height="1620" aria-label="The two bands chromium absorbs across the visible spectrum, and the colour that gets through"></canvas>
     <div class="control" style="left:140px;top:905px;width:1000px">
       <input id="dq-slider" type="range" min="15500" max="18500" step="10" value="16130" aria-label="crystal field gap">
     </div>
     <img class="gem" id="gem-g" src="media/img/emerald.jpg" alt="Emerald" style="left:1290px;top:150px;width:520px">
     <img class="gem" id="gem-r" src="media/img/ruby.jpg" alt="Ruby" style="left:1290px;top:165px;width:520px">
-    <aside class="notes">Say: this is the visible spectrum, and the dark hills are what chromium eats. The gap in emerald is two electronvolts, so it eats orange and red. A second hill eats the violet. What's left in the valley is green. (point at the disc) That disc is the computed colour of what gets through.
+    <aside class="notes">Say: this is the visible spectrum, and the dark hills are what chromium eats. Emerald's gap is two electronvolts. Turn that into a wavelength, h c over the gap, and it eats orange, around 620. A second hill eats the violet. What's left in the valley is green. (point at the disc) That disc is the computed colour of what gets through.
 Understand it: a model, not a measured spectrum: two bell-shaped bands centred on the published band positions (620 and 429 nm), 3400 cm⁻¹ wide, in a thick stone. The disc is the light that survives, turned into a screen colour with the standard eye-response curves and scaled to full brightness.</aside>
     <aside class="notes" data-step="1">Say: now make the gap twelve percent bigger. That's all. (let it run) The hills slide, the green gets eaten, and the red opens up. (pause) Emerald turns into ruby. (drag the slider back and forth)
 Next: great. So why is the gap bigger in ruby? There's an obvious answer, and it's wrong.
@@ -150,26 +232,33 @@ Understand it: 2.00 eV to 2.24 eV, or 16,130 to 18,070 cm⁻¹. Bands at 553 and
   </section>
 
   <!-- 10 -->
-  <section class="slide" id="twist" data-name="The whole lattice" data-minutes="1.75">
+  <section class="slide" id="twist" data-name="The whole lattice" data-minutes="1.5">
     <canvas class="full" width="2880" height="1620" aria-label="Chromium-oxygen distances and the gap computed with and without the rest of the lattice"></canvas>
-    <div class="at eq" data-step="2" style="left:1130px;top:110px" data-tex="V(\mathbf r) = \sum_i V_i(\mathbf r - \mathbf R_i)"></div>
+    <div class="at eq m row" data-step="1" data-exit="3" style="left:1080px;top:85px"><span class="w">from distance</span><span data-inline data-tex="\Big(\dfrac{1.975}{1.965}\Big)^{4.5} = 1.02"></span></div>
+    <div class="at eq m row" data-step="1" data-exit="3" style="left:1080px;top:225px"><span class="w">measured</span><span data-inline data-tex="\dfrac{2.24}{2.00} = \warm{1.12}"></span></div>
+    <div class="at eq" data-step="3" style="left:1130px;top:130px" data-tex="V(\mathbf r) = \sum_{\warm{\text{all }i}} V_i(\mathbf r - \mathbf R_i)"></div>
     <aside class="notes">Say: the obvious answer: ruby's oxygens are closer, so they push harder. It's in a lot of textbooks. Then people measured the distances with X-rays. (point) One point nine six five. One point nine seven five. The same, to within the error.
-Understand it: EXAFS measurements, ±0.01 Å. Squeezing a ruby shows the gap goes like distance to the power −4.5, so a 0.01 Å difference would give about 370 cm⁻¹ (0.05 eV). The real difference is 1,940 cm⁻¹ (0.24 eV).</aside>
-    <aside class="notes" data-step="1">Say: so take just the chromium and its six oxygens, at those distances, and calculate the gap. Ruby and emerald come out the same. This calculation says both stones should be the same colour. (pause) So what's missing?
+Understand it: EXAFS measurements, ±0.01 Å.</aside>
+    <aside class="notes" data-step="1">Say: we know how the gap goes with distance, so check. That tiny difference, to the power four and a half: two percent. The colour change needs twelve. (pause) The textbook answer is six times too small.
+Understand it: 1.975/1.965 = 1.0051, to the 4.5 is 1.023, or 373 of the 1,940 cm⁻¹. The distances carry ±0.01 Å, so the true effect could be anywhere from about zero to 5%. Still nowhere near 12.</aside>
+    <aside class="notes" data-step="2">Say: so take just the chromium and its six oxygens, at those distances, and calculate the gap. Ruby and emerald come out the same. This calculation says both stones should be the same colour. (pause) So what's missing?
 Understand it: density-functional calculation of the isolated CrO₆ cluster: 16,043 cm⁻¹ for ruby and 16,188 for emerald. It even has the order backwards.</aside>
-    <aside class="notes" data-step="2">Say: everything else. The aluminiums, the silicons, the beryllium, all the oxygens further out. Add their electric field, and the two split apart. (point at the sum) It's not the nearest neighbours. It's the sum over the whole lattice.</aside>
-    <aside class="notes" data-step="3">Say: and here's what's measured. (pause) That's why rubies are red.
+    <aside class="notes" data-step="3">Say: everything else. The aluminiums, the silicons, the beryllium, all the oxygens further out. Add their electric field, and the two split apart. (point at the sum) It's not the nearest neighbours. It's the sum over the whole lattice.</aside>
+    <aside class="notes" data-step="4">Say: and here's what's measured. (pause) That's why rubies are red.
 Next: that's a level that moves a lot. There's also one that hardly moves, and it's just as useful.
 Understand it: García-Lastra and co-workers, 2005–2008. With the lattice field: 18,179 (ruby) and 15,739 (emerald); measured 18,070 and 16,130. In ruby the chromium sits at a site with no inversion or twofold symmetry, so the lattice field there is not zero; in emerald, symmetry makes it vanish at the chromium itself. Red spinel is a third case: emerald's site symmetry and nearly the same distance, yet it's red. The method gets the direction right there but overshoots (about 20,000 against a measured 18,520).</aside>
   </section>
 
   <!-- 11 -->
-  <section class="slide" id="line" data-name="The line that barely moves" data-minutes="1.75">
+  <section class="slide" id="line" data-name="The line that barely moves" data-minutes="1.5">
     <canvas class="full" width="2880" height="1620" data-exit="3" aria-label="Energy of two excited states against the crystal field gap, and the absorption and emission of both gems"></canvas>
+    <div class="at eq" data-step="1" data-exit="2" style="left:1180px;top:300px" data-tex="\cool{E_{\text{orbital}}} = 10Dq"></div>
+    <div class="at eq" data-step="1" data-exit="2" style="left:1180px;top:470px" data-tex="\warm{E_{\text{spin}}} \approx 9B + 3C"></div>
+    <div class="tag muted" data-step="1" data-exit="2" style="left:1180px;top:575px">B, C: electrons repelling each other</div>
     <img class="gem" data-step="3" src="media/img/emerald-glow.jpg" alt="The Gachalá emerald in the dark, with light entering from the top and a red glow along the beam" style="left:360px;top:40px;width:1190px">
     <aside class="notes">Say: along the bottom, how hard the crystal pushes. Going up, the energy of the jump. Our colour-making jump rides straight up the diagonal: push harder, it costs more. Emerald here, ruby there.</aside>
-    <aside class="notes" data-step="1">Say: but there's another excited state. Here the electron doesn't move to a new cloud. It just flips its spin. Same shape, same direction, so the neighbours don't care. (point along the flat line)
-Understand it: this is ²E, still three electrons in the low orbitals. Computed by exact diagonalisation of all 120 three-electron states with repulsion (B = 610, C = 3267 cm⁻¹, fitted to ruby): it rises only 52 cm⁻¹ while the gap grows from 16,000 to 18,000. The dots are the measured lines, so emerald's sits slightly off a curve fitted to ruby.</aside>
+    <aside class="notes" data-step="1">Say: but there's another excited state. Here the electron doesn't move to a new cloud. It just flips its spin. Same shape, same direction, so the neighbours don't care. (point at the formulas) Look for the crystal in the second one. There's no D q in it at all. (point along the flat line)
+Understand it: 9B + 3C is the first-order result: 15,290 cm⁻¹ with ruby's B and C, against 14,403 measured. Mixing with higher states brings it down by 6% and leaves a very slight slope. This is ²E, still three electrons in the low orbitals. Computed by exact diagonalisation of all 120 three-electron states with repulsion (B = 610, C = 3267 cm⁻¹, fitted to ruby): it rises only 52 cm⁻¹ while the gap grows from 16,000 to 18,000. The dots are the measured lines, so emerald's sits slightly off a curve fitted to ruby.</aside>
     <aside class="notes" data-step="2">Say: so the crystal moves one end of a jump and not the other. The hills moved by 67 nanometres between the two gems. The line moved by 11. (pause) Both stones absorb different colours, but when they glow, they both glow deep red.
 Understand it: after absorbing, the ion drops without light into ²E and gets stuck for milliseconds, because going home needs another spin flip. Then it emits at 694.3 nm (ruby) or about 683 nm (emerald). That long wait is what let Maiman build the first laser out of ruby in 1960.</aside>
     <aside class="notes" data-step="3">Say: this is the same emerald from the first slide, in the dark, with a light shone in from the top. (let them look) Green stone. Red glow.
@@ -178,15 +267,17 @@ Understand it: the Smithsonian's record has no caption for this photo. Reading t
   </section>
 
   <!-- 12 -->
-  <section class="slide" id="press" data-name="Ruby as a pressure gauge" data-minutes="1">
+  <section class="slide" id="press" data-name="Ruby as a pressure gauge" data-minutes=".75">
     <canvas class="full" width="2880" height="1620" aria-label="A ruby chip between two diamonds, and the wavelength of its red line against pressure"></canvas>
+    <div class="at eq s" data-step="1" style="left:1000px;top:62px" data-tex="P = \frac{A}{B}\left[\Big(\frac{\lambda}{\lambda_0}\Big)^{B} - 1\right]"></div>
     <div class="control" style="left:1000px;top:905px;width:780px">
       <input id="p-slider" type="range" min="0" max="80" step="0.5" value="0" aria-label="pressure">
     </div>
-    <aside class="notes">Say: if the lattice sets the levels, then squeezing the lattice should move them. (ask the room) So put a crumb of ruby between two diamonds and press.</aside>
+    <aside class="notes">(short on time? skip this slide)
+Say: if the lattice sets the levels, then squeezing the lattice should move them. (ask the room) So put a crumb of ruby between two diamonds and press.</aside>
     <aside class="notes" data-step="1">Say: the red line slides, smoothly, by an amount people have measured very carefully. (let it run) So you shine a light in, read the colour of the glow, and that tells you the pressure. It's how a lot of high-pressure labs know what pressure they're at. (drag it)
 Next: so, back to the two stones.
-Understand it: Mao, Xu and Bell 1986: P = (A/B)[(λ/λ₀)^B − 1], A = 1904 GPa, B = 7.665, λ₀ = 694.24 nm, calibrated to 80 GPa. That's nearly 800,000 atmospheres. The line moves to the red, not the blue: squeezing makes chromium's electrons spread onto the oxygens, so they repel each other less and the spin flip gets cheaper. Meanwhile the colour bands move the other way, to higher energy.</aside>
+Understand it: Mao, Xu and Bell 1986: P = (A/B)[(λ/λ₀)^B − 1], A = 1904 GPa, B = 7.665 (fitted constants, not the B from the last slide), λ₀ = 694.24 nm, calibrated to 80 GPa. That's nearly 800,000 atmospheres. The line moves to the red, not the blue: squeezing makes chromium's electrons spread onto the oxygens, so they repel each other less and the spin flip gets cheaper. Meanwhile the colour bands move the other way, to higher energy.</aside>
   </section>
 
   <!-- 13 -->
@@ -194,7 +285,7 @@ Understand it: Mao, Xu and Bell 1986: P = (A/B)[(λ/λ₀)^B − 1], A = 1904 GP
     <img class="gem" src="media/img/ruby.jpg" alt="Ruby" style="left:80px;top:215px;width:860px">
     <img class="gem" src="media/img/emerald.jpg" alt="Emerald" style="left:1010px;top:195px;width:860px">
     <div class="tag" data-step="1" style="left:0;width:1920px;text-align:center;top:880px;font-size:48px">same atom, different neighbours</div>
-    <aside class="notes">Say: so, why does an atom's colour change inside a crystal? Because the electron feels everything around it. Neighbours that touch turn levels into bands. Neighbours that don't touch still push.</aside>
+    <aside class="notes">Say: so, why does an atom's colour change inside a crystal? Because the electron feels everything around it. One small matrix did most of it: an average, and a link that splits it. Link atom to atom and you get bands. Link an atom to its cage and you get ten D q.</aside>
     <aside class="notes" data-step="1">Say: same atom. Different neighbours. (stop there) Thank you. Questions?</aside>
   </section>
 
@@ -207,8 +298,9 @@ Understand it: Mao, Xu and Bell 1986: P = (A/B)[(λ/λ₀)^B − 1], A = 1904 GP
       <p><b>Ruby pressure scale.</b> Mao, Xu &amp; Bell (1986), J. Geophys. Res. 91, 4673. The curve is their formula.</p>
       <p><b>First laser.</b> Maiman (1960), Nature 187, 493.</p>
       <p><b>Band gaps and bond lengths.</b> Room-temperature handbook values, as tabulated in Kittel, Introduction to Solid State Physics.</p>
-      <p><b>Crystal-field theory.</b> Sugano, Tanabe &amp; Kamimura (1970), Multiplets of Transition-Metal Ions in Crystals.</p>
-      <p><b>Computed for this talk.</b> One-dimensional atoms: the Schrödinger equation for V = −U/cosh²(x/w), solved numerically in the page and checked against the exact levels. A toy atom, not chromium.</p>
+      <p><b>Crystal-field theory.</b> Sugano, Tanabe &amp; Kamimura (1970), Multiplets of Transition-Metal Ions in Crystals. Exponent 4.5 for ruby: as quoted in García-Lastra et al.</p>
+      <p><b>Computed for this talk.</b> One-dimensional atoms: the Schrödinger equation for V = −U/cosh²(x/w), solved numerically in the page and checked against the exact levels. A toy atom, not chromium. Band curves: cosine fits to its 20-atom levels.</p>
+      <p>Point-charge gap: six −2e charges at 1.965 Å, ⟨r⁴⟩ from a Hartree–Fock calculation of Cr³⁺ with PySCF (tools/radial.py).</p>
       <p>Spin-flip level: exact diagonalisation of three d electrons in an octahedral field, repulsion fitted to ruby (tools/compute.py).</p>
       <p>Colour slide: a model. Two Gaussian bands at published positions (violet band positions approximate), thick stone, daylight; not a measured spectrum.</p>
       <p>Orbital cloud and shapes: hydrogen-like d orbitals. Orbital clip: author's animation, Manim Community 0.22.1 (scenes/split.py). Lattice grid and diamond press: schematic.</p>

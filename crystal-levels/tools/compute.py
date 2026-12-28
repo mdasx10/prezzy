@@ -5,6 +5,8 @@
 2. The one-dimensional "atom": V = -U sech^2(x/w), whose levels are known exactly.
    The page solves the same Schroedinger equation live; the values here test it.
 3. Published numbers used on the slides, with their sources.
+4. The formulas on the slides, tested: the two-atom matrix, the cosine band against
+   20 atoms, and 10Dq from six point charges (matrix elements and size).
 """
 import itertools, json, math, os
 import numpy as np
@@ -134,8 +136,37 @@ mao = lambda P: l0 * (1 + P * B_ / A_) ** (1 / B_)
 print('ruby line: 10 GPa %.2f nm, 80 GPa %.2f nm' % (mao(10), mao(80)))
 print('distance alone (R^-4.5): %.0f cm-1 of %d' % (EMER['dq10'] * ((EMER['d'] / RUBY['d']) ** 4.5 - 1), RUBY['dq10'] - EMER['dq10']))
 
+# ---------- 4. the formulas on the slides ----------
+# one atom: E_n = -(K/w^2)(s+1-n)^2 with s(s+1) = U w^2/K
+s_ = (-1 + math.sqrt(1 + 4 * U * w * w / K)) / 2; assert abs(s_ - 2) < 1e-9 and np.allclose([-K / w ** 2 * (s_ + 1 - n) ** 2 for n in (1, 2)], exact)
+# two atoms: E = alpha +- beta defines alpha and beta (orthogonalised orbitals)
+p2 = chain(2, 5); print('upper pair at 5 A: alpha %.3f beta %.3f' % ((p2[2] + p2[3]) / 2, (p2[3] - p2[2]) / 2))
+# many atoms: E = alpha + 2 beta cos ka, k = j pi/((N+1)a), least-squares fit to 20 atoms
+e20 = chain(20, 5.0); ka = np.arange(1, 21) * math.pi / 21
+def cosfit(E, m):
+    A = np.array([np.cos(q * ka) for q in range(m + 1)]).T; c = np.linalg.lstsq(A, E, rcond=None)[0]
+    return c.tolist(), float(abs(A @ c - E).max())
+lo1, rl = cosfit(e20[:20], 1); hi1, rh = cosfit(e20[20:][::-1], 1); hi4, r4 = cosfit(e20[20:][::-1], 4)
+print('cosine fits: lower off by at most %.4f eV, upper %.2f eV, upper with 4 neighbours %.3f eV' % (rl, rh, r4)); print(' upper alpha %.2f beta %.2f' % (hi1[0], hi1[1] / 2))
+# six point charges: matrix elements of V between d orbitals at radius r (units of the metal-oxygen distance), brute force
+ct, wt = np.polynomial.legendre.leggauss(200); ph = np.arange(400) * math.pi / 200
+CT, PH = np.meshgrid(ct, ph, indexing='ij'); Wt = wt[:, None] * np.ones_like(PH); ST = np.sqrt(1 - CT * CT)
+for r in (.2, .5):
+    V6 = sum(1 / np.sqrt((r * ST * np.cos(PH) - a) ** 2 + (r * ST * np.sin(PH) - b) ** 2 + (r * CT - c) ** 2)
+             for a, b, c in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)))
+    n2 = (ST ** 4 * Wt).sum(); diag = (ST ** 4 * V6 * Wt).sum() / n2 - 6; off = (ST ** 4 * np.cos(4 * PH) * V6 * Wt).sum() / n2
+    dq = r ** 4 / 6                    # 10Dq = (5/3) r^4/a^5
+    assert abs(diag / dq - 1) < 1e-6 and abs(off / dq - 5) < 1e-6, (diag / dq, off / dq)
+# and their size for real chromium: <r^4> from tools/radial.py (Hartree-Fock, Cr3+)
+R4, BOHR, HART = 4.23, .529177, 27.2114
+pc = lambda a: 5 / 3 * 2 * R4 / (a / BOHR) ** 5 * HART
+print('10Dq from six -2e charges at 1.965 A: %.2f eV, measured %.2f eV, ratio %.2f' % (pc(1.965), RUBY['dq10'] / 8065.54, pc(1.965) / (RUBY['dq10'] / 8065.54)))
+print('distance alone x%.3f, measured x%.3f' % ((EMER['d'] / RUBY['d']) ** 4.5, RUBY['dq10'] / EMER['dq10']))
+print('2E without the crystal, 9B+3C = %.0f, measured %.0f cm-1' % (9 * Bm + 3 * Cm, 1e7 / RUBY['R']))
+
 out = dict(ruby=RUBY, emerald=EMER, ts=ts, atom=dict(K=K, w=w, U=U, exact=exact),
            theory=dict(emerald=[16188, 15739, 16130], ruby=[16043, 18179, 18070]), mao=dict(A=A_, B=B_, l0=l0),
+           fit=dict(lo=lo1, hi=hi1, hi4=hi4), point=dict(ruby=pc(1.965), r4=R4),
            test=dict(two5=chain(2, 5).tolist(), twenty5=[float(chain(20, 5)[j]) for j in (0, 19, 20, 39)]))
 p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'crystal.js')
 open(p, 'w').write('window.CRYSTAL = ' + json.dumps(out) + ';\n')
