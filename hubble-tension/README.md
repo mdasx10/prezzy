@@ -15,7 +15,8 @@ Four presenter-driven talks, one folder per day. Each one runs offline in a brow
    If the browser blocks the pop-up, allow pop-ups for the file and press N again. Put the
    main window on the projector and **F** for fullscreen. Keys pressed in either window drive both.
 3. Right arrow / Space / PageDown (most clickers) / L = advance. Left / K = back. R = replay a step.
-   B = blank screen. Home / End = first / last. Shift+N = notes overlay for one-screen rehearsal.
+   B = drawing board (W switches it between black and white; the writing stays until you reload).
+   . = blank screen. Home / End = first / last. Shift+N = notes overlay for one-screen rehearsal.
 4. Sliders (Day 1 slides 4 and 10, Day 2 slide 5, Day 4 slide 3) sweep by themselves once, then
    you can drag them to answer questions.
 
@@ -30,7 +31,7 @@ guide. Computed curves use CAMB (CMB angle, ages, BAO correlation function). Cle
 red-giant stars in the TRGB animation (Day 3), the illustrative Cepheid and supernova light curves
 (Day 1), and the early-dark-energy toy model (Day 4). Each talk's last slide lists them.
 
-Real images and paper figures (credited on the slide and on each references slide):
+Real images and paper figures (all credited on each references slide, single-source figures on the slide too):
 - Day 1 slide 2: the Hubble Ultra Deep Field (NASA, ESA, S. Beckwith and the HUDF Team); 35 of its
   galaxies fly out of the image into the expansion diagram.
 - Day 1 slide 1: the Planck CMB map and NGC 4258 beside the two numbers.

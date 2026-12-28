@@ -269,14 +269,14 @@ Understand it: recoil temperature T_r = m v_r²/k_B = 2.40 μK (Steck's definiti
     var svg = document.getElementById("ruler1"); ruler(svg);
     var g0 = el(svg, "g", {});
     dot(g0, rxT(300), INK);
-    tag(g0, 1770, 730, ["sodium vapour, room temperature", "329 m/s · 300 K"], INK, "end");
+    tag(g0, 1770, 730, ["sodium vapour, room temperature", "329 m/s at 300 K"], INK, "end");
     var g1 = el(svg, "g", { "data-step": "1" });
     var x0 = rxT(300), x1 = rxT(T_D);
     el(g1, "path", { d: "M" + (x0 - 20) + "," + (RY - 24) + " Q" + ((x0 + x1) / 2) + "," + (RY - 300) + " " + (x1 + 22) + "," + (RY - 26),
                      fill: "none", stroke: WARM, "stroke-width": 4, "stroke-dasharray": "14 10" });
     el(g1, "path", { d: "M" + (x1 + 22) + "," + (RY - 26) + " l 30,-8 l -12,-22 z", fill: WARM });
     dot(g1, x1, WARM);
-    tag(g1, x1 - 10, 720, ["laser-cooled sodium", "0.29 m/s · 0.000 24 K"], WARM, "middle");
+    tag(g1, x1 - 10, 720, ["laser-cooled sodium", "0.29 m/s at 0.000 24 K"], WARM, "middle");
     el(g1, "text", { x: (x0 + x1) / 2, y: 372, fill: WARM, "font-size": 34, "text-anchor": "middle" }, "1000× slower");
   })();
   // slide 9

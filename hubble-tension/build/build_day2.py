@@ -135,7 +135,7 @@ def close():
              )
     o.append(f'<text x="{xb - 40:.0f}" y="770" fill="var(--cool)" font-size="34">distance ladder</text>'
              )
-    o.append('<g data-step="1"><text x="960" y="950" font-size="40" fill="var(--ink)" text-anchor="middle">measurement error?   ·   new physics?</text></g>')
+    o.append('<g data-step="1"><text x="960" y="950" font-size="40" fill="var(--ink)" text-anchor="middle">measurement error, or new physics?</text></g>')
     return "\n".join(o)
 
 

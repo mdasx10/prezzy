@@ -12,7 +12,7 @@ Live site: https://mdasx10.github.io/prezzy/
 - `sound-camera/` — Sound camera v1: how a board with 32 microphones finds where a sound comes from (Manim sources and `export_data.py` in `scenes/`, which read the board's KiCad project; speaking guide in `guide/`)
 
 Open `index.html` in a browser, or any talk's `index.html` directly (extract first if downloaded as a zip).
-Keys: → / space / L advance, ← / K back, N presenter window with notes, F fullscreen, B blank.
+Keys: → / space / L advance, ← / K back, N presenter window with notes, F fullscreen, B drawing board (W switches it between black and white), . blank.
 
 The site is public but asks search engines not to index it (robots meta tag and robots.txt). Some slides reproduce credited figures from published papers for classroom use.
 

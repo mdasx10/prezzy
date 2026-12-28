@@ -107,6 +107,15 @@ img.figure { display: block; object-fit: contain; }
 #scrubber:focus-visible .fill { height: 8px; }
 #blank { position: absolute; inset: 0; background: #000; z-index: 60; display: none; }
 #blank.on { display: block; }
+/* Drawing board (B): black, or white with W. The letterbox takes the board's colour. */
+#drawing-board { position: absolute; inset: 0; z-index: 80; background: #000; opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 240ms ease-in-out, visibility 0s linear 240ms; }
+#drawing-board.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 240ms ease-in-out, visibility 0s; }
+#drawing-board.white { background: #fff; }
+#drawing-board canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+#drawing-board.white canvas { filter: invert(1); }
+body.board-on:not(.presenter) { background: #000; }
+body.board-white:not(.presenter) { background: #fff; }
 #notes-overlay { position: absolute; left: 0; right: 0; bottom: 18px; max-height: 300px; overflow: auto; z-index: 55;
   background: rgba(20, 20, 20, .94); border-top: 1px solid var(--rule); padding: 18px 40px; box-sizing: border-box;
   font-size: 24px; line-height: 1.4; color: #d8d8d8; display: none; }

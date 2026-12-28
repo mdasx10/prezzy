@@ -10,7 +10,8 @@
  * Keys (audience or presenter window):
  *   Right / Space / PageDown / Enter / L   advance    Left / PageUp / Backspace / K   reverse
  *   R  replay the current step         N  presenter window      Shift+N  notes overlay
- *   Home / End  first / last state     B or .  blank screen     F  fullscreen
+ *   Home / End  first / last state     B  drawing board (W: white/black)     .  blank screen
+ *   F  fullscreen
  *   C  bright-room mode (more contrast for a washed-out projector; also ?bright)
  *   T  contents (slides grouped by data-module; Enter or click jumps, Esc closes)
  *
@@ -32,6 +33,7 @@
   };
 
   var stage, scrubber, fill, blank, overlay, live, panel, contents;
+  var board, ink = null, strokes = [], stroke = null, boardOn = false, boardWhite = false;
   var clips = [];            // {slide, el, inst, from}
   var sweeps = new Set();    // active slider demonstrations
   var listeners = [];
@@ -56,6 +58,8 @@
     if (Talk.step > 0) go(Talk.cur, Talk.step - 1, "back");
     else if (Talk.cur > 0) go(Talk.cur - 1, stepsOf(Talk.cur - 1), "back");
   };
+  // The drawing board: { on, white, strokes }. B and W drive it.
+  Talk.board = function () { return { on: boardOn, white: boardWhite, strokes: strokes.length }; };
   Talk.replay = function () { go(Talk.cur, Talk.step, "replay"); };
   Talk.goTo = function (slide, step) {
     var si = typeof slide === "string" ? Talk.slides.findIndex(function (s) { return s.id === slide; }) : slide;
@@ -319,6 +323,7 @@
     fill = el("div", { "class": "fill" }, scrubber);
     blank = el("div", { id: "blank" }, stage);
     overlay = el("div", { id: "notes-overlay", "aria-hidden": "true" }, stage);
+    buildBoard();
     live = el("div", { "class": "sr-only", "aria-live": "polite" }, document.body);
     var dragging = false;
     var seek = function (e) {
@@ -335,6 +340,66 @@
       panel = el("div", { id: "presenter-panel" }, document.body);
       setInterval(updatePanel, 1000);
     }
+  }
+
+  /* ----------------------------------------------------- drawing board */
+
+  // One board for the whole talk, over the stage. It lives in stage px, so the
+  // audience and presenter windows show the same ink whatever their size. The
+  // writing stays through every toggle and slide change until the page reloads.
+  function buildBoard() {
+    board = el("div", { id: "drawing-board", role: "img", "aria-label": "Drawing board. W switches white and black, B returns to the slide.", "aria-hidden": "true" }, stage);
+    var canvas = el("canvas", {}, board);
+    var at = function (e) {
+      var r = canvas.getBoundingClientRect();
+      return [Math.round((e.clientX - r.left) / r.width * 1920), Math.round((e.clientY - r.top) / r.height * 1080)];
+    };
+    var id = null;
+    canvas.addEventListener("pointerdown", function (e) {
+      if (!boardOn || id !== null || e.button !== 0) return;
+      e.preventDefault(); id = e.pointerId; canvas.setPointerCapture(id);
+      inkPoint(at(e), true);
+    });
+    canvas.addEventListener("pointermove", function (e) {
+      if (e.pointerId !== id) return;
+      (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(function (c) { inkPoint(at(c), false); });
+    });
+    var end = function (e) { if (e.pointerId === id) { id = null; stroke = null; } };
+    canvas.addEventListener("pointerup", end); canvas.addEventListener("pointercancel", end);
+    canvas.addEventListener("lostpointercapture", end);
+  }
+  function inkPoint(p, starts, remote) {
+    if (starts || !stroke) { stroke = []; strokes.push(stroke); starts = true; }
+    var last = stroke[stroke.length - 1];
+    if (last && last[0] === p[0] && last[1] === p[1]) return;
+    stroke.push(p); inkSegment(last || p, p);
+    if (!remote) post({ talk: "ink", p: p, starts: starts });
+  }
+  function inkSegment(a, b) {
+    var c = board.firstChild;
+    if (!ink) {                                    // sized on first use only: setting a canvas's size clears it
+      c.width = 3840; c.height = 2160;
+      ink = c.getContext("2d"); ink.scale(2, 2);
+      ink.strokeStyle = ink.fillStyle = "#fff"; ink.lineWidth = 5; ink.lineCap = "round";
+    }
+    ink.beginPath();
+    if (a === b) { ink.arc(a[0], a[1], 2.5, 0, 2 * Math.PI); ink.fill(); return; }   // a tap: a zero-length line paints nothing
+    ink.moveTo(a[0], a[1]); ink.lineTo(b[0], b[1]); ink.stroke();
+  }
+  function setBoard(on, white, tell) {
+    boardOn = on; boardWhite = white; stroke = null;
+    board.classList.toggle("on", on); board.classList.toggle("white", white);
+    document.body.classList.toggle("board-on", on); document.body.classList.toggle("board-white", on && white);
+    board.setAttribute("aria-hidden", on ? "false" : "true");
+    live.textContent = on ? "Drawing board" : (Talk.slides[Talk.cur].dataset.name || Talk.slides[Talk.cur].id);
+    if (tell) post({ talk: "board", on: on, white: white });
+  }
+  function boardKey(e) {                             // the slide is hidden, so nothing else may move it
+    var k = e.key.toLowerCase();
+    e.preventDefault();
+    if (e.repeat) return;
+    if (k === "b") setBoard(false, boardWhite, true);
+    else if (k === "w") setBoard(true, !boardWhite, true);
   }
 
   function fit() {
@@ -465,6 +530,7 @@
     var inRange = tag === "INPUT" && t.type === "range";
     if ((tag === "INPUT" && !inRange) || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
     var k = e.key;
+    if (boardOn) { boardKey(e); return; }
     if (contents && contents.classList.contains("on")) { contentsKey(e); return; }
     // A focused slider keeps its arrow keys; clickers send PageUp/PageDown.
     if (inRange && (k === "ArrowLeft" || k === "ArrowRight" || k === "ArrowUp" || k === "ArrowDown" || k === "Home" || k === "End")) return;
@@ -474,7 +540,8 @@
     else if (k === "End") { e.preventDefault(); var l = Talk.slides.length - 1; go(l, stepsOf(l), "jump"); }
     else if (k === "r" || k === "R") Talk.replay();
     else if (k === "n" || k === "N") { if (e.shiftKey) toggleOverlay(); else openPresenter(); }
-    else if (k === "b" || k === "B" || k === ".") { blank.classList.toggle("on"); post({ talk: "blank", on: blank.classList.contains("on") }); }
+    else if (k === "b" || k === "B") { e.preventDefault(); if (!e.repeat) setBoard(true, boardWhite, true); }
+    else if (k === ".") { blank.classList.toggle("on"); post({ talk: "blank", on: blank.classList.contains("on") }); }
     else if (k === "t" || k === "T") openContents();
     else if (k === "c" || k === "C") setBright(!document.body.classList.contains("bright"), true);
     else if (k === "f" || k === "F") {
@@ -531,9 +598,17 @@
     var m = e.data;
     if (!m || !m.talk) return;
     if (peers.indexOf(e.source) < 0 && e.source) peers.push(e.source);
-    if (m.talk === "hello") post({ talk: "go", si: Talk.cur, st: Talk.step, how: "jump" });
+    if (m.talk === "hello") {
+      post({ talk: "go", si: Talk.cur, st: Talk.step, how: "jump" });
+      if (boardOn || strokes.length) post({ talk: "board", on: boardOn, white: boardWhite, strokes: strokes });
+    }
     else if (m.talk === "go") go(m.si, m.st, m.how === "replay" || m.how === "forward" || m.how === "back" ? m.how : "jump", { remote: true });
     else if (m.talk === "blank") blank.classList.toggle("on", !!m.on);
+    else if (m.talk === "board") {
+      if (m.strokes && !strokes.length) m.strokes.forEach(function (s) { s.forEach(function (p, i) { inkPoint(p, i === 0, true); }); });
+      setBoard(!!m.on, !!m.white, false);
+    }
+    else if (m.talk === "ink") inkPoint(m.p, m.starts, true);
     else if (m.talk === "bright") setBright(!!m.on, false);
   }
   // Bright-room mode: a washed-out projector lifts the black level and greys out
@@ -654,7 +729,7 @@
     var now = panel.querySelector(".note.now"), head = panel.querySelector(".head").offsetHeight;
     if (now && now.offsetTop + now.offsetHeight > panel.scrollTop + panel.clientHeight)   // keep the current note in view,
       panel.scrollTop = Math.min(now.offsetTop + now.offsetHeight - panel.clientHeight + 24, now.offsetTop - head - 8);  // its start first
-    panel.querySelector(".keys").textContent = "Right/Space/L advance, Left/K reverse, R replay, B blank, C bright room, T contents, Home/End. " +
+    panel.querySelector(".keys").textContent = "Right/Space/L advance, Left/K reverse, R replay, B board (W white), . blank, C bright room, T contents, Home/End. " +
       (inPage ? "Press N to hide these notes." : "This window drives the audience view.");
   }
 
