@@ -453,5 +453,122 @@
     }
   });
 
-  Promise.all(["400", "600"].map(function (w) { return document.fonts.load(w + ' 34px "Fira Sans"', "aαβλπ"); })).then(function () { figs.forEach(function (f) { f.redraw(); }); });
+
+  /* ------------------------------------------- 12b. chromium in glass, measured */
+  var GLASSES = [1441, 1482, 1502, 1526, 1489, 1497, 1505, 1490, 1440, 1600];      // Dq, cm-1: arXiv:2602.13892 Table I, arXiv:1303.3835 Table 3 and text
+  fig("bottle", {
+    base: { s: 0, d: 0 }, beats: [{}, {}, { s: 1, d: 1, duration: 1600 }],
+    draw: function (g, p) {
+      var x0 = 760, x1 = 1800, v0 = 14000, v1 = 18600, x = function (v) { return x0 + (v - v0) / (v1 - v0) * (x1 - x0); }, y = 560, a = smooth(p.s * 2);
+      if (a <= .01) return; line(g, x0, y, x1, y, MUTED, 3, a);
+      txt(g, "10 Dq →", x1, y + 116, { al: "right", c: WARM, a: a }); [1.8, 2, 2.2].forEach(function (e) { txt(g, e.toFixed(1) + " eV", x(e * 8065.54), y + 52, { c: MUTED, s: 28, al: "center", a: a }); });
+      [[EG, "emerald", GREEN], [RG, "ruby", RUBY]].forEach(function (q) { var X = x(q[0].dq10); line(g, X, y, X, y - 130, q[2], 4, a); dot(g, X, y - 130, 18, q[2], a); txt(g, q[1], X, y - 184, { c: q[2], al: "center", a: a }); });
+      GLASSES.slice().sort().forEach(function (d, n) { var u = smooth(p.d * 2.2 - .9 - n * .06), X = x(d * 10); line(g, X, y, X, y - 44, GREEN, 2, .6 * u); dot(g, X, mix(y - 160, y - 44, u), 11, GREEN, u); });
+      txt(g, "ten glasses", x(14980), y - 100, { al: "center", c: GREEN, a: smooth(p.d * 2 - 1) });
+    }
+  });
+
+  /* ------------------------------------------------- 13-16. no lattice: glass.
+   * data/glass.js (tools/glass.py): a honeycomb scrambled one link at a time, the
+   * eigenvalues of each network, and two boxes of simulated atoms. */
+  var Q = window.GLASS;
+  function i16(b) { var s = atob(b), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Int16Array(a.buffer); }
+  var QP = i16(Q.pos), QE = i16(Q.eps), QN = Q.N;
+  Q.has = Q.links.map(function (l) { var o = {}; l.forEach(function (q) { o[q[0] + "," + q[1]] = 1; }); return o; });
+  function levelsOf(s, gam) {              // Weaire-Thorpe levels from the network's own eigenvalues, measured from alpha
+    s = clamp(s, 0, Q.S); var i = Math.floor(s), j = Math.min(Q.S, i + 1), u = s - i, out = [];
+    for (var k = 0; k < QN; k++) { var e = mix(QE[i * QN + k], QE[j * QN + k], u) / 1e4, r = Math.sqrt(2.25 * gam * gam + Q.beta * Q.beta - gam * Q.beta * e); out.push(-1.5 * gam - r, -1.5 * gam + r); }
+    return out;
+  }
+  var SHEET = { x: 120, y: 100, k: 56 };
+  function sheet(g, s, o) {                // the network after s switches, cut out of an endless sheet
+    o = o || {}; s = clamp(s, 0, Q.S); var i = Math.floor(s), j = Math.min(Q.S, i + 1), u = s - i, W = Q.box[0], H = Q.box[1], k = SHEET.k, P = [], n;
+    for (n = 0; n < QN; n++) P.push([mix(QP[(i * QN + n) * 2], QP[(j * QN + n) * 2], u) / 1000, mix(QP[(i * QN + n) * 2 + 1], QP[(j * QN + n) * 2 + 1], u) / 1000]);
+    function im(q) { return [q[0] - W * Math.floor(q[0] / W), q[1] - H * Math.floor(q[1] / H)]; }
+    function each(a, b, f) {               // both ends of a link that crosses the edge get drawn
+      var p = im(P[a]), dx = P[b][0] - P[a][0], dy = P[b][1] - P[a][1]; dx -= W * Math.round(dx / W); dy -= H * Math.round(dy / H);
+      var out = p[0] + dx < 0 || p[0] + dx > W || p[1] + dy < 0 || p[1] + dy > H; f(p[0], p[1], p[0] + dx, p[1] + dy);
+      if (out) { var q = im(P[b]); f(q[0] - dx, q[1] - dy, q[0], q[1]); }
+    }
+    g.save(); g.globalAlpha *= o.a === undefined ? 1 : o.a; g.beginPath(); g.rect(SHEET.x - 6, SHEET.y - 6, W * k + 12, H * k + 12); g.clip(); g.translate(SHEET.x, SHEET.y);
+    var seg = function (c, w, a) { return function (x1, y1, x2, y2) { line(g, x1 * k, y1 * k, x2 * k, y2 * k, c, w, a); }; };
+    var dim = o.dim === undefined ? 1 : o.dim, w = clamp(u * 6), w2 = clamp((1 - u) * 6);     // a link glows while it is being swapped
+    Q.links[i].forEach(function (q) { var stay = Q.has[j][q[0] + "," + q[1]]; each(q[0], q[1], seg("#8c8c8c", 3, stay ? dim : dim * (1 - w))); if (!stay) each(q[0], q[1], seg(WARM, 5, w * (1 - u))); });
+    if (u > 0) Q.links[j].forEach(function (q) { if (!Q.has[i][q[0] + "," + q[1]]) { each(q[0], q[1], seg(WARM, 5, u * w2)); each(q[0], q[1], seg("#8c8c8c", 3, dim * (1 - w2))); } });
+    if (o.link) each(o.link[0], o.link[1], seg(WARM, 11, o.la));
+    if (o.atom !== undefined) Q.links[i].forEach(function (q) { if (q[0] === o.atom || q[1] === o.atom) each(o.atom, q[0] === o.atom ? q[1] : q[0], function (x1, y1, x2, y2) { line(g, x1 * k, y1 * k, mix(x1, x2, .5) * k, mix(y1, y2, .5) * k, OXY, 11, o.aa); }); });
+    P.forEach(function (q, n) { var p = im(q), hot = (o.link && (n === o.link[0] || n === o.link[1])) ? o.la : n === o.atom ? o.aa : 0; dot(g, p[0] * k, p[1] * k, 8 + 5 * hot, INK, mix(dim, 1, hot)); });
+    g.restore();
+  }
+  function enY(e) { return 330 - (e - .4) * 238; }          // energy axis shared by the next two slides
+  var LX = 1500, LW = 210;
+  function lines(g, E, a) { if (a <= .01) return; g.save(); g.globalAlpha *= a; g.strokeStyle = COOL; g.lineWidth = 2; g.globalAlpha *= .3; g.beginPath(); E.forEach(function (e) { g.moveTo(LX, enY(e)); g.lineTo(LX + LW, enY(e)); }); g.stroke(); g.restore(); [-1, 1].forEach(function (e) { line(g, LX, enY(e * Q.beta), LX + LW, enY(e * Q.beta), COOL, 3, a); }); }
+  function gapOf(E) { var lo = -9, hi = 9; E.concat([-Q.beta, Q.beta]).forEach(function (e, k) { e < -.55 ? lo = Math.max(lo, e) : hi = Math.min(hi, e); }); return [lo, hi]; }
+  fig("net", {
+    base: { s: 0, lv: 1, q: 0 }, beats: [{}, { s: Q.S, lv: 0, q: 1, duration: 6500 }, { lv: 1, q: 0 }],
+    controls: [{ key: "s", input: $("s-slider"), min: 0, max: Q.S }],
+    draw: function (g, p) {
+      sheet(g, p.s); var E = levelsOf(p.s, Q.gamma), G = gapOf(E), m = enY((G[0] + G[1]) / 2);
+      lines(g, E, p.lv); txt(g, "energy", LX, 60, { c: MUTED, s: 28 });
+      txt(g, "gap", LX + LW + 34, m, { c: WARM, s: 44, a: p.lv }); arrow(g, LX + LW / 2, m, enY(G[1]) + 4, WARM, 4, p.lv); arrow(g, LX + LW / 2, m, enY(G[0]) - 4, WARM, 4, p.lv);
+      txt(g, "gap?", LX + LW / 2, m, { c: WARM, s: 72, al: "center", a: smooth(p.q * 3 - 2) });
+    }
+  });
+  var ATOM = Q.show.atom, LINK = Q.show.link;
+  fig("stays", {
+    base: { la: 1, aa: 0, t: 0, b: 0, gam: Q.gamma }, beats: [{}, { aa: 1 }, { t: 1, b: 1, duration: 2200 }],
+    controls: [{ key: "gam", drag: "y", per: .0009, min: 0, max: .64 }],
+    draw: function (g, p) {
+      sheet(g, Q.S, { dim: .32, link: LINK, la: p.la, atom: ATOM, aa: p.aa }); txt(g, "energy", LX, 60, { c: MUTED, s: 28 });
+      var gm = p.gam * smooth(p.t), E = levelsOf(Q.S, Math.max(gm, 1e-4)), b = p.b, t3 = 3 * gm;
+      lines(g, E, 1); txt(g, "α + β", LX - 24, enY(1), { al: "right", c: WARM }); txt(g, "α − β", LX - 24, enY(-1), { al: "right", c: WARM });
+      var X = LX + LW + 34; if (t3 > .12) [1, -1].forEach(function (s) { arrow(g, X, enY(s), enY(s - t3), OXY, 5, b); txt(g, "3γ", X + 20, enY(s - t3 / 2), { c: OXY, s: 40, a: b }); });
+      if (1 - t3 > -1 + .2) { var Y = LX + LW / 2, m = enY(-t3 / 2); arrow(g, Y, m, enY(1 - t3) + 5, WARM, 4, b); arrow(g, Y, m, enY(-1) - 5, WARM, 4, b); }
+    }
+  });
+  var MD = Q.md, MW = i16(MD.warm.x), MC = i16(MD.cold.x), TRACK = [];
+  (function () { var c = [[.2, .2], [.5, .16], [.8, .24], [.16, .5], [.5, .5], [.84, .55], [.22, .82], [.52, .82], [.8, .84]]; [MW, MC].forEach(function (M, b) { TRACK[b] = {}; c.forEach(function (q) { var best = 9, n = 0; for (var k = 0; k < MD.N; k++) { var x = M[2 * k] / 8192 % 1, y = M[2 * k + 1] / 8192 % 1; x += x < 0; y += y < 0; var d = Math.hypot(x - q[0], y - q[1]); if (d < best) { best = d; n = k; } } TRACK[b][n] = 1; }); }); })();
+  function boxOf(g, b, x0, y0, W, t, tr) {
+    var M = b ? MC : MW, ty = (b ? MD.cold : MD.warm).ty, f = clamp(t, 0, 1) * (MD.F - 1), i = Math.min(MD.F - 2, Math.floor(f)), u = f - i, k = W / 8192, R = W / MD.L;
+    var at = function (n, fr) { var a = Math.min(MD.F - 2, Math.floor(fr)), v = fr - a, o = (a * MD.N + n) * 2, q = o + MD.N * 2; return [mix(M[o], M[q], v) * k, mix(M[o + 1], M[q + 1], v) * k]; };
+    g.save(); g.beginPath(); g.rect(x0, y0, W, W); g.clip(); g.translate(x0, y0);
+    for (var pass = 0; pass < 2; pass++) for (var n = 0; n < MD.N; n++) {
+      var hot = TRACK[b][n] ? tr : 0; if ((pass === 1) !== (hot > 0)) continue;
+      var p = at(n, f), ox = Math.floor(p[0] / W) * W, oy = Math.floor(p[1] / W) * W, r = (ty[n] === "1" ? .42 : .48) * R;
+      if (hot) { var pts = []; for (var a = 0; a <= f; a += .5) { var z = at(n, a); pts.push([z[0] - ox, z[1] - oy]); } pts.push([p[0] - ox, p[1] - oy]); path(g, pts, WARM, 4, .9 * hot); }
+      [-1, 0, 1].forEach(function (cx) { [-1, 0, 1].forEach(function (cy) { var X = p[0] - ox + cx * W, Y = p[1] - oy + cy * W; if (X < -r || X > W + r || Y < -r || Y > W + r) return; dot(g, X, Y, r, ty[n] === "1" ? "#3f86d0" : COOL, .85); if (hot && !cx && !cy) dot(g, X, Y, r, WARM, hot); }); });
+    }
+    g.restore();
+  }
+  fig("which", {
+    base: { t: 0, tr: 0, nm: 0, nb: 0 }, beats: [{}, { t: 1, tr: 1, duration: 9000 }, { nm: 1 }, { nb: 1 }],
+    controls: [{ key: "t", drag: "x", per: .0009, min: 0, max: 1 }],
+    draw: function (g, p) {
+      var W = 700, y = 90, xs = [180, 1040], tr = clamp(p.tr * 30);
+      [0, 1].forEach(function (b) {
+        boxOf(g, b, xs[b], y, W, p.t, tr); var c = xs[b] + W / 2;
+        txt(g, b ? "glass" : "liquid", c, 846, { al: "center", s: 48, a: p.nm }); txt(g, (b ? MD.cold : MD.warm).nn.toFixed(1) + " neighbours each", c, 918, { al: "center", c: COOL, a: p.nb });
+      });
+    }
+  });
+  function visc(T) { return T > 834 ? -2.5602 + 4852.2 / (T - 192.462) : -3.012 + 5495.3 / (T - 148.1); }      // NIST SRM 717a, log10 Pa s
+  var SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+  fig("thick", {
+    base: { T: 1500, q: 0 }, beats: [{}, { T: 545, duration: 5200 }, { q: 1 }],
+    controls: [{ key: "T", input: $("t-slider"), min: 540, max: 1555 }],
+    draw: function (g, p) {
+      var x = function (T) { return 330 + (1560 - T) / 1030 * 1060; }, y = function (v) { return 850 - (v - .5) / 11 * 720; };
+      line(g, 330, 120, 330, 850, RULE, 2); line(g, 330, 850, 1390, 850, RULE, 2);
+      [2, 4, 6, 8, 10].forEach(function (v) { txt(g, "10" + (v === 10 ? "¹⁰" : SUP[v]), 310, y(v), { al: "right", c: MUTED, s: 30 }); }); txt(g, "how thick", 330, 84, { c: MUTED, s: 28 });
+      [1500, 1200, 900, 600].forEach(function (T) { txt(g, T + " °C", x(T), 886, { al: "center", c: MUTED, s: 28 }); });
+      [["honey", 1], ["pitch", Math.log10(2.3e8)]].forEach(function (q) { line(g, 330, y(q[1]), 1390, y(q[1]), RULE, 2, 1, [8, 10]); txt(g, q[0], 1410, y(q[1]), { c: MUTED, s: 32 }); });
+      var a = [], b = [], T; for (T = 1555; T >= 540; T -= 5) (T >= p.T ? a : b).push([x(T), y(visc(T))]); a.push([x(p.T), y(visc(p.T))]); b.unshift([x(p.T), y(visc(p.T))]);
+      path(g, b, COOL, 4, .18); path(g, a, COOL, 6);
+      var v = visc(p.T); dot(g, x(p.T), y(v), 15, INK); var n = Math.round(v), s = String(n).split("").map(function (d) { return SUP[+d]; }).join("");
+      txt(g, "10" + s, 620, 270, { s: 130, al: "center" }); txt(g, "Pa·s", 760, 292, { s: 44, c: MUTED });
+      txt(g, "why?", 1560, 470, { s: 96, c: WARM, a: p.q });
+    }
+  });
+
+  Promise.all(["400", "600"].map(function (w) { return document.fonts.load(w + ' 34px "Fira Sans"', "aαβγλπ⁰¹²³⁴⁵⁶⁷⁸⁹"); })).then(function () { figs.forEach(function (f) { f.redraw(); }); });
 })();
